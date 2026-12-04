@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Q版動物頭像五子棋 — 快樂對戰樂園</title>
+  <title>Q版動物頭像五子棋</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -384,6 +384,43 @@
       background: #E2D9C8;
       border-radius: 9999px;
     }
+  
+
+    /* ===== 精準落子動態：只動新落下的動物與落點，不推動整個畫面 ===== */
+    @keyframes activeTurnGlowVibrate {
+      0%,100% { box-shadow: 0 0 0 2px rgba(251,191,36,.48), 0 0 8px rgba(245,158,11,.25); }
+      50% { box-shadow: 0 0 0 4px rgba(251,191,36,.78), 0 0 15px rgba(245,158,11,.48); }
+    }
+    .active-turn-avatar { animation: activeTurnGlowVibrate 1.05s ease-in-out infinite; }
+    @keyframes singlePieceBounce {
+      0% { transform: translateY(-30px) scale(.82,.9) rotate(-5deg); opacity:.25; }
+      48% { transform: translateY(3px) scale(1.13,.84) rotate(3deg); opacity:1; }
+      66% { transform: translateY(-9px) scale(.96,1.07) rotate(-2deg); }
+      82% { transform: translateY(2px) scale(1.04,.97) rotate(1deg); }
+      100% { transform: translateY(0) scale(1) rotate(0); opacity:1; }
+    }
+    .stone-entry .animal-3d-model { animation: singlePieceBounce .58s cubic-bezier(.2,.78,.25,1) both, toyBreathing 3.1s ease-in-out .6s infinite; }
+    .stone-rest .animal-3d-model { animation: toyBreathing 3.1s ease-in-out infinite; }
+    .animal-piece { transform-origin: center bottom; }
+    @keyframes cellLocalBounce {
+      0%,100% { transform: translateY(0) scale(1); }
+      24% { transform: translateY(-3px) scale(1.035); }
+      48% { transform: translateY(1px) scale(.985,1.015); }
+      72% { transform: translateY(-1px) scale(1.01); }
+    }
+    .cell-local-bounce { animation: cellLocalBounce .34s cubic-bezier(.2,.8,.25,1); z-index:30 !important; }
+    @keyframes nearbyToyNudge {
+      0%,100% { transform: translateX(0) rotate(0); }
+      25% { transform: translateX(-2px) rotate(-3deg); }
+      55% { transform: translateX(2px) rotate(3deg); }
+      80% { transform: translateX(-1px) rotate(-1deg); }
+    }
+    .animal-collision-nudge { animation: nearbyToyNudge .42s ease-out both; }
+    #gomoku-board-frame.board-impact-shake { animation:none !important; }
+    @media (prefers-reduced-motion:reduce) {
+      .stone-entry .animal-3d-model,.stone-rest .animal-3d-model,.cell-local-bounce,.animal-collision-nudge,.active-turn-avatar { animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+    }
+
   </style>
 </head>
 <body class="storybook-bg min-h-screen flex flex-col">
@@ -1122,58 +1159,71 @@
      */
     function renderAnimalSVG(animalId, playerNum = 1, showBadge = true) {
       const a = getAnimalById(animalId);
+      const portrait = ANIMAL_PORTRAITS[animalId] || ANIMAL_PORTRAITS.deer;
       const badgeColor = playerNum === 1 ? '#E11D48' : '#0284C7';
       const badgeText = playerNum === 1 ? '1' : '2';
-      const models = {
-        deer:  {coat:'#C98B52', light:'#F6D5A5', dark:'#87512F', inner:'#E8B6A0', ears:'<path d="M34 39 Q12 8 24 5 Q43 11 47 34Z"/><path d="M86 39 Q108 8 96 5 Q77 11 73 34Z"/>', extras:'<path d="M43 20 Q35 2 39 1 M39 1 L32 0 M39 1 L44 0 M77 20 Q85 2 81 1 M81 1 L88 0 M81 1 L76 0" fill="none" stroke="#9A6A3E" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="70" r="2.3" fill="#FFF1D6"/><circle cx="72" cy="70" r="2.3" fill="#FFF1D6"/>', muzzle:'#F6E6D0', nose:'#65412D', tail:'<path d="M91 88 Q111 82 104 70" fill="none" stroke="#C98B52" stroke-width="9" stroke-linecap="round"/>'},
-        cat:   {coat:'#9AA5B1', light:'#E7EDF2', dark:'#56616D', inner:'#E7A7B5', ears:'<path d="M34 43 L30 7 Q48 17 52 39Z"/><path d="M86 43 L90 7 Q72 17 68 39Z"/>', extras:'<path d="M36 18 L42 35 M84 18 L78 35" stroke="#65717D" stroke-width="3"/>', muzzle:'#F5F0EA', nose:'#B96D78', tail:'<path d="M91 91 Q116 87 108 65 Q105 56 112 52" fill="none" stroke="#778390" stroke-width="10" stroke-linecap="round"/>'},
-        pig:   {coat:'#F3A9B8', light:'#FFE0E7', dark:'#C96F86', inner:'#D97991', ears:'<path d="M35 42 Q20 5 48 25 L52 43Z"/><path d="M85 42 Q100 5 72 25 L68 43Z"/>', extras:'<ellipse cx="60" cy="54" rx="17" ry="13" fill="#F7B7C5" stroke="#C96F86" stroke-width="2"/><ellipse cx="54" cy="54" rx="2.7" ry="4.5" fill="#A94D66"/><ellipse cx="66" cy="54" rx="2.7" ry="4.5" fill="#A94D66"/>', muzzle:'#FFDCE4', nose:'#C96F86', tail:'<path d="M91 91 q17 -10 12 -20 q-8 -9 -13 1 q-4 8 5 8" fill="none" stroke="#E78FA4" stroke-width="5" stroke-linecap="round"/>'},
-        lion:  {coat:'#E6A23C', light:'#FFE0A0', dark:'#A85F22', inner:'#C98239', ears:'<circle cx="60" cy="48" r="38" fill="#B96C25" stroke="#8F4D1F" stroke-width="3"/><circle cx="60" cy="48" r="30" fill="#E8A13A"/><circle cx="34" cy="34" r="10"/><circle cx="86" cy="34" r="10"/>', extras:'<path d="M40 25 Q60 12 80 25" fill="none" stroke="#FFD27B" stroke-width="5" stroke-linecap="round"/>', muzzle:'#FFE5B8', nose:'#78411F', tail:'<path d="M91 92 Q113 92 107 71" fill="none" stroke="#D88B32" stroke-width="8" stroke-linecap="round"/><circle cx="107" cy="69" r="6" fill="#8E4A20"/>'},
-        tiger: {coat:'#E97832', light:'#FFD49A', dark:'#713B26', inner:'#F3A1A0', ears:'<path d="M35 42 Q28 13 48 27 L52 43Z"/><path d="M85 42 Q92 13 72 27 L68 43Z"/>', extras:'<path d="M42 35 L49 46 M78 35 L71 46 M37 58 L47 62 M83 58 L73 62 M45 83 L53 89 M75 83 L67 89" stroke="#4A3028" stroke-width="5" stroke-linecap="round"/>', muzzle:'#FFF0D8', nose:'#7B3C2C', tail:'<path d="M91 91 Q114 87 107 66" fill="none" stroke="#E97832" stroke-width="9" stroke-linecap="round"/><path d="M107 77 l-7 -3 M109 67 l-8 -2" stroke="#4A3028" stroke-width="4"/>'},
-        fox:   {coat:'#E87932', light:'#FFE0B6', dark:'#A54422', inner:'#F2B2A0', ears:'<path d="M33 46 L25 2 Q49 15 51 40Z"/><path d="M87 46 L95 2 Q71 15 69 40Z"/>', extras:'<path d="M26 5 L34 29 L43 24Z M94 5 L86 29 L77 24Z" fill="#F7E8D9"/><path d="M43 83 Q60 99 77 83" fill="none" stroke="#FFF4E4" stroke-width="7"/>', muzzle:'#FFF2E3', nose:'#382D2A', tail:'<path d="M91 92 Q117 91 108 64 Q105 56 99 63" fill="none" stroke="#D86B2D" stroke-width="13" stroke-linecap="round"/><path d="M99 63 Q110 56 108 70" fill="none" stroke="#FFF1DF" stroke-width="9" stroke-linecap="round"/>'},
-        bunny: {coat:'#F0E8E8', light:'#FFFFFF', dark:'#B8A9AE', inner:'#E9A5B7', ears:'<path d="M43 39 Q24 -4 38 1 Q54 9 55 39Z"/><path d="M77 39 Q96 -4 82 1 Q66 9 65 39Z"/>', extras:'<path d="M43 9 Q40 4 40 15 L48 34 M77 9 Q80 4 80 15 L72 34" fill="none" stroke="#E9A5B7" stroke-width="7" stroke-linecap="round"/>', muzzle:'#FFF8F8', nose:'#D889A1', tail:'<circle cx="94" cy="94" r="9" fill="#FFFFFF" stroke="#CFC3C8" stroke-width="2"/>'},
-        panda: {coat:'#F4F4F0', light:'#FFFFFF', dark:'#20252B', inner:'#59616B', ears:'<circle cx="34" cy="34" r="13" fill="#252A30"/><circle cx="86" cy="34" r="13" fill="#252A30"/>', extras:'<ellipse cx="45" cy="50" rx="9" ry="13" fill="#252A30" transform="rotate(25 45 50)"/><ellipse cx="75" cy="50" rx="9" ry="13" fill="#252A30" transform="rotate(-25 75 50)"/>', muzzle:'#FFFFFF', nose:'#20252B', tail:'<circle cx="95" cy="93" r="7" fill="#252A30"/>'},
-        koala: {coat:'#9BA8B4', light:'#E5EAF0', dark:'#5E6A76', inner:'#E9B1B6', ears:'<circle cx="29" cy="43" r="19"/><circle cx="91" cy="43" r="19"/><circle cx="29" cy="43" r="11" fill="#E9B1B6"/><circle cx="91" cy="43" r="11" fill="#E9B1B6"/>', extras:'<ellipse cx="60" cy="57" rx="7" ry="11" fill="#30343B"/>', muzzle:'#E7E9EA', nose:'#30343B', tail:'<circle cx="96" cy="92" r="6" fill="#87939E"/>'},
-        dog:   {coat:'#D5A15D', light:'#F8D9A6', dark:'#8A5B32', inner:'#B87563', ears:'<path d="M37 35 Q14 25 22 64 Q29 78 47 57Z"/><path d="M83 35 Q106 25 98 64 Q91 78 73 57Z"/>', extras:'<path d="M40 84 Q60 96 80 84" fill="none" stroke="#F5D8AB" stroke-width="7" stroke-linecap="round"/>', muzzle:'#F4D9B5', nose:'#49332A', tail:'<path d="M91 89 Q112 82 107 63" fill="none" stroke="#C58C4B" stroke-width="9" stroke-linecap="round"/>'}
-      };
-      const m = models[animalId] || models.deer;
-      const eyePatches = animalId === 'panda' ? m.extras : '';
-      const noseShape = animalId === 'pig' ? '' : `<path d="M57 65 Q60 68 63 65" fill="none" stroke="#6B4140" stroke-width="1.8" stroke-linecap="round"/>`;
-      const stripeBody = animalId === 'tiger' ? '<path d="M42 89 l8 8 M78 89 l-8 8" stroke="#4A3028" stroke-width="4" stroke-linecap="round"/>' : '';
+      // 原本水彩頭像保留為角色的頭部；身體配色與服飾則依各角色專屬設定。
+      const body = {
+        deer:  {coat:'#C98B52', light:'#F6D5A5', shade:'#87512F', belly:'#F7E4C5', scarf:'#527B42', trim:'#F7D78A', tail:'<path d="M84 104 Q105 100 103 84" fill="none" stroke="#9A633A" stroke-width="9" stroke-linecap="round"/><ellipse cx="103" cy="83" rx="7" ry="9" fill="#F6E6C8"/>', mark:'<path d="M43 108 Q60 116 77 108" fill="none" stroke="#FFF0D0" stroke-width="3" opacity=".8"/>'},
+        cat:   {coat:'#9AA5B1', light:'#E7EDF2', shade:'#56616D', belly:'#F4F0EC', scarf:'#C75C45', trim:'#F5C77B', tail:'<path d="M86 111 Q110 119 103 95 Q99 84 111 79" fill="none" stroke="#778390" stroke-width="10" stroke-linecap="round"/><path d="M105 89 l7 2" stroke="#F1E8E2" stroke-width="4"/>', mark:'<path d="M43 101 l7 7 M77 101 l-7 7" stroke="#687482" stroke-width="3" stroke-linecap="round"/>'},
+        pig:   {coat:'#F3A9B8', light:'#FFE0E7', shade:'#C96F86', belly:'#FFE9ED', scarf:'#3F91B5', trim:'#F4D27A', tail:'<path d="M86 111 q18 -8 11 -18 q-8 -8 -13 2 q-4 8 5 8" fill="none" stroke="#E78FA4" stroke-width="5" stroke-linecap="round"/>', mark:'<ellipse cx="60" cy="112" rx="8" ry="6" fill="#F6B8C6" opacity=".75"/>'},
+        lion:  {coat:'#E6A23C', light:'#FFE0A0', shade:'#A85F22', belly:'#FFE9C1', scarf:'#287DA8', trim:'#F8D36E', tail:'<path d="M85 108 Q108 111 105 89" fill="none" stroke="#D88B32" stroke-width="8" stroke-linecap="round"/><circle cx="105" cy="87" r="7" fill="#8E4A20"/>', mark:'<path d="M43 100 Q60 108 77 100" fill="none" stroke="#FFF0C5" stroke-width="3"/>'},
+        tiger: {coat:'#E97832', light:'#FFD49A', shade:'#713B26', belly:'#FFF0D8', scarf:'#B83E3E', trim:'#F6D27C', tail:'<path d="M85 109 Q110 112 106 87 Q103 78 113 75" fill="none" stroke="#E97832" stroke-width="9" stroke-linecap="round"/><path d="M108 91 l-8 -2 M111 80 l-8 -2" stroke="#4A3028" stroke-width="4"/>', mark:'<path d="M42 105 l9 8 M78 105 l-9 8 M49 120 l5 5 M71 120 l-5 5" stroke="#4A3028" stroke-width="4" stroke-linecap="round"/>'},
+        fox:   {coat:'#E87932', light:'#FFE0B6', shade:'#A54422', belly:'#FFF3E2', scarf:'#527B42', trim:'#F7D78A', tail:'<path d="M85 111 Q111 118 109 91 Q108 80 98 80" fill="none" stroke="#D86B2D" stroke-width="15" stroke-linecap="round"/><path d="M98 80 Q111 77 111 92" fill="none" stroke="#FFF1DF" stroke-width="9" stroke-linecap="round"/>', mark:'<path d="M45 98 Q60 110 75 98" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>'},
+        bunny: {coat:'#F0E8E8', light:'#FFFFFF', shade:'#B8A9AE', belly:'#FFF9FA', scarf:'#D97F9C', trim:'#F6D38A', tail:'<circle cx="91" cy="119" r="9" fill="#FFFFFF" stroke="#CFC3C8" stroke-width="2"/>', mark:'<path d="M44 105 Q60 113 76 105" fill="none" stroke="#E9A5B7" stroke-width="3"/>'},
+        panda: {coat:'#F4F4F0', light:'#FFFFFF', shade:'#20252B', belly:'#FFFFFF', scarf:'#668C55', trim:'#D9C77B', tail:'<circle cx="91" cy="119" r="7" fill="#252A30"/>', mark:'<path d="M38 96 Q31 107 42 116 M82 96 Q89 107 78 116" fill="none" stroke="#252A30" stroke-width="8" stroke-linecap="round"/>'},
+        koala: {coat:'#9BA8B4', light:'#E5EAF0', shade:'#5E6A76', belly:'#F0F1F1', scarf:'#D7A83D', trim:'#F7E2A0', tail:'<circle cx="91" cy="117" r="7" fill="#87939E"/>', mark:'<ellipse cx="60" cy="111" rx="7" ry="9" fill="#D5DEE4" opacity=".9"/>'},
+        dog:   {coat:'#D5A15D', light:'#F8D9A6', shade:'#8A5B32', belly:'#FFF0D0', scarf:'#2F83B5', trim:'#F7D77B', tail:'<path d="M85 107 Q108 100 105 82" fill="none" stroke="#C58C4B" stroke-width="10" stroke-linecap="round"/>', mark:'<path d="M43 100 Q60 109 77 100" fill="none" stroke="#F8E0B5" stroke-width="4"/>'}
+      }[animalId] || {coat:'#C98B52',light:'#F6D5A5',shade:'#87512F',belly:'#F7E4C5',scarf:'#527B42',trim:'#F7D78A',tail:'',mark:''};
+      const bodyPattern = animalId === 'tiger'
+        ? '<path d="M38 98 l10 8 M82 98 l-10 8 M41 116 l9 7 M79 116 l-9 7" stroke="#4A3028" stroke-width="4" stroke-linecap="round"/>'
+        : animalId === 'panda'
+          ? '<ellipse cx="39" cy="101" rx="10" ry="15" fill="#252A30"/><ellipse cx="81" cy="101" rx="10" ry="15" fill="#252A30"/>'
+          : animalId === 'deer'
+            ? '<circle cx="48" cy="100" r="2.3" fill="#FFF1D6"/><circle cx="72" cy="100" r="2.3" fill="#FFF1D6"/>'
+            : '';
+      const prop = animalId === 'panda'
+        ? '<path d="M78 86 Q91 77 101 69" stroke="#6B8D42" stroke-width="4" stroke-linecap="round"/><path d="M91 77 q-11 -13 -18 -5 q5 11 18 5 M96 73 q1 -14 11 -12 q3 9 -11 12" fill="#7EA65A" stroke="#55783D" stroke-width="1.5"/>'
+        : animalId === 'deer' || animalId === 'bunny'
+          ? '<circle cx="83" cy="91" r="4" fill="#F7D36F"/><circle cx="87" cy="87" r="2" fill="#FFF4C5"/>'
+          : animalId === 'lion'
+            ? '<circle cx="60" cy="104" r="5" fill="#F4D06F" stroke="#B77927" stroke-width="1.5"/>'
+            : animalId === 'dog'
+              ? '<circle cx="60" cy="105" r="3" fill="#F7D77B"/>'
+              : '';
       return `
-        <span class="animal-portrait-wrap animal-3d-wrap" aria-label="${a.name}立體全身公仔">
-          <svg class="animal-3d-model ${getStoneExpressionClass(0,0)}" viewBox="0 0 120 140" role="img" aria-label="${a.name}完整立體動物公仔" xmlns="http://www.w3.org/2000/svg">
+        <span class="animal-portrait-wrap animal-3d-wrap" aria-label="${a.name}全身角色公仔">
+          <svg class="animal-3d-model ${getStoneExpressionClass(0,0)}" viewBox="0 0 120 150" role="img" aria-label="${a.name}全身動物角色" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="fur-${animalId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.light}"/><stop offset=".48" stop-color="${m.coat}"/><stop offset="1" stop-color="${m.dark}"/></linearGradient>
-              <linearGradient id="belly-${animalId}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${m.light}"/><stop offset="1" stop-color="${m.muzzle}"/></linearGradient>
-              <radialGradient id="head-${animalId}" cx="32%" cy="22%" r="78%"><stop offset="0" stop-color="${m.light}"/><stop offset=".62" stop-color="${m.coat}"/><stop offset="1" stop-color="${m.dark}"/></radialGradient>
-              <filter id="toy-shadow-${animalId}" x="-35%" y="-30%" width="170%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <linearGradient id="bodycoat-${animalId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${body.light}"/><stop offset=".52" stop-color="${body.coat}"/><stop offset="1" stop-color="${body.shade}"/></linearGradient>
+              <linearGradient id="bellycoat-${animalId}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="${body.belly}"/></linearGradient>
+              <clipPath id="portraitClip-${animalId}"><circle cx="60" cy="46" r="43"/></clipPath>
+              <filter id="softToyShadow-${animalId}" x="-35%" y="-30%" width="170%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".23"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
             </defs>
-            <ellipse cx="60" cy="130" rx="35" ry="6" fill="#49301F" opacity=".22"/>
-            <g filter="url(#toy-shadow-${animalId})" stroke-linejoin="round">
-              ${m.tail}
-              <path d="M40 91 Q35 105 37 119 Q39 126 48 123 L52 101Z" fill="url(#fur-${animalId})" stroke="${m.dark}" stroke-width="2"/>
-              <path d="M68 101 L72 122 Q78 128 84 122 Q85 106 78 91Z" fill="url(#fur-${animalId})" stroke="${m.dark}" stroke-width="2"/>
-              <path d="M43 83 Q60 72 77 83 Q88 96 81 112 Q75 123 60 123 Q45 123 39 112 Q32 96 43 83Z" fill="url(#fur-${animalId})" stroke="${m.dark}" stroke-width="2.4"/>
-              <ellipse cx="60" cy="101" rx="13" ry="17" fill="url(#belly-${animalId})" opacity=".92"/>
-              ${stripeBody}
-              <path d="M40 84 Q29 91 31 105 Q34 112 42 108 L49 91Z" fill="url(#fur-${animalId})" stroke="${m.dark}" stroke-width="2"/>
-              <path d="M80 84 Q91 91 89 105 Q86 112 78 108 L71 91Z" fill="url(#fur-${animalId})" stroke="${m.dark}" stroke-width="2"/>
-              <ellipse cx="44" cy="121" rx="9" ry="5" fill="${m.dark}"/><ellipse cx="77" cy="121" rx="9" ry="5" fill="${m.dark}"/>
-              <ellipse cx="60" cy="124" rx="10" ry="4" fill="${m.dark}" opacity=".45"/>
-              ${m.ears}
-              <ellipse cx="60" cy="51" rx="30" ry="29" fill="url(#head-${animalId})" stroke="${m.dark}" stroke-width="2.4"/>
-              ${eyePatches}
-              ${animalId==='panda' ? '' : `<ellipse cx="47" cy="39" rx="12" ry="6" fill="#FFFFFF" opacity=".22" transform="rotate(-22 47 39)"/>`}
-              <ellipse cx="49" cy="52" rx="3.3" ry="4.1" fill="#28252A"/><ellipse cx="71" cy="52" rx="3.3" ry="4.1" fill="#28252A"/>
-              <circle cx="50" cy="50.5" r="1.1" fill="#FFFFFF"/><circle cx="72" cy="50.5" r="1.1" fill="#FFFFFF"/>
-              <ellipse cx="43" cy="62" rx="6" ry="3.5" fill="#F28E9E" opacity=".55"/><ellipse cx="77" cy="62" rx="6" ry="3.5" fill="#F28E9E" opacity=".55"/>
-              <ellipse cx="60" cy="65" rx="13" ry="9" fill="${m.muzzle}" stroke="${m.dark}" stroke-width="1.4"/>
-              <path d="M56 62 Q60 58 64 62 Q63 67 60 67 Q57 67 56 62Z" fill="${m.nose}"/>
-              ${noseShape}
-              <path d="M60 68 Q55 74 51 70 M60 68 Q65 74 69 70" fill="none" stroke="#69464A" stroke-width="1.7" stroke-linecap="round"/>
-              ${animalId === 'panda' ? '' : m.extras}
-              <path d="M43 30 Q60 18 77 30" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".25" stroke-linecap="round"/>
+            <ellipse cx="60" cy="143" rx="34" ry="5" fill="#49301F" opacity=".2"/>
+            <g filter="url(#softToyShadow-${animalId})" stroke-linejoin="round">
+              ${body.tail}
+              <!-- 後腳與圓滾滾身體 -->
+              <path d="M42 112 Q35 125 38 137 Q40 143 51 140 L55 120Z" fill="url(#bodycoat-${animalId})" stroke="${body.shade}" stroke-width="2"/>
+              <path d="M65 120 L69 139 Q79 144 84 137 Q85 124 77 111Z" fill="url(#bodycoat-${animalId})" stroke="${body.shade}" stroke-width="2"/>
+              <ellipse cx="45" cy="139" rx="10" ry="5" fill="${body.shade}"/><ellipse cx="78" cy="139" rx="10" ry="5" fill="${body.shade}"/>
+              <path d="M39 82 Q60 72 81 82 Q94 96 86 121 Q80 139 60 139 Q40 139 34 121 Q26 96 39 82Z" fill="url(#bodycoat-${animalId})" stroke="${body.shade}" stroke-width="2.5"/>
+              <ellipse cx="60" cy="111" rx="15" ry="21" fill="url(#bellycoat-${animalId})" opacity=".94"/>
+              ${bodyPattern}
+              <!-- 手臂與小爪 -->
+              <path d="M39 91 Q27 98 31 113 Q34 121 43 115 L50 98Z" fill="url(#bodycoat-${animalId})" stroke="${body.shade}" stroke-width="2"/>
+              <path d="M81 91 Q93 98 89 113 Q86 121 77 115 L70 98Z" fill="url(#bodycoat-${animalId})" stroke="${body.shade}" stroke-width="2"/>
+              <ellipse cx="37" cy="114" rx="7" ry="5" fill="${body.light}"/><ellipse cx="83" cy="114" rx="7" ry="5" fill="${body.light}"/>
+              ${body.mark}
+              <!-- 原始水彩頭像作為角色頭部，保留每隻動物原有的表情、帽飾與筆觸 -->
+              <circle cx="60" cy="46" r="44" fill="#FFF9EC" stroke="#FFFFFF" stroke-width="3"/>
+              <image href="${portrait}" x="16" y="2" width="88" height="88" preserveAspectRatio="xMidYMid slice" clip-path="url(#portraitClip-${animalId})"/>
+              <circle cx="60" cy="46" r="43" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".85"/>
+              <!-- 角色專屬圍巾／領巾，壓在頭像下緣，讓頭與身體自然連接 -->
+              <path d="M39 82 Q60 94 81 82 L76 94 Q60 103 44 94Z" fill="${body.scarf}" stroke="${body.shade}" stroke-width="1.4"/>
+              <path d="M70 91 Q80 100 75 113 L67 110 L66 96Z" fill="${body.scarf}" stroke="${body.shade}" stroke-width="1.2"/>
+              <path d="M44 86 Q60 96 76 86" fill="none" stroke="${body.trim}" stroke-width="2.2" stroke-linecap="round"/>
+              ${prop}
             </g>
           </svg>
           ${showBadge ? `<span class="animal-player-badge" style="background:${badgeColor}">${badgeText}</span>` : ''}
@@ -1715,21 +1765,20 @@
     }
 
     function triggerBoardImpactEffect(r, c, playerNum) {
-      const boardFrame = document.getElementById('gomoku-board-frame');
-      if (boardFrame) {
-        boardFrame.classList.remove('board-impact-shake');
-        void boardFrame.offsetWidth;
-        boardFrame.classList.add('board-impact-shake');
-      }
       const targetCell = document.querySelector(`.board-cell[data-r="${r}"][data-c="${c}"]`);
       if (!targetCell) return;
+      // 只讓這次落子的格子「蹦！」一下，不晃動整張棋盤或整個頁面。
+      targetCell.classList.remove('cell-local-bounce');
+      void targetCell.offsetWidth;
+      targetCell.classList.add('cell-local-bounce');
+      setTimeout(() => targetCell.classList.remove('cell-local-bounce'), 420);
 
       // 每一手都讓落點周圍的既有公仔產生輕微碰撞反應
       for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
           if (dr === 0 && dc === 0) continue;
           const neighbor = document.querySelector(`.board-cell[data-r="${r + dr}"][data-c="${c + dc}"]`);
-          const animal = neighbor && neighbor.querySelector('.stone-pop');
+          const animal = neighbor && neighbor.querySelector('.animal-piece');
           if (animal) {
             animal.classList.remove('animal-collision-nudge');
             void animal.offsetWidth;
@@ -2272,7 +2321,7 @@
             const animalObj = getAnimalById(playerObj.animalId);
             const exprClass = getStoneExpressionClass(r, c);
             stoneContent = `
-              <div class="w-full h-full stone-pop animal-idle-life ${exprClass} flex items-end justify-center ${isWin ? 'win-stone' : ''}">
+              <div class="w-full h-full animal-piece ${isLast ? 'stone-entry' : 'stone-rest'} ${exprClass} flex items-end justify-center ${isWin ? 'win-stone' : ''}">
                 ${renderAnimalSVG(animalObj.id, pNum, true)}
               </div>
             `;
@@ -2314,7 +2363,7 @@
           <!-- 玩家 1 卡片 -->
           <div class="lg:col-span-4 bg-white/95 rounded-2xl px-3 py-2 border-3 transition-all ${
             p1Active
-              ? 'border-rose-400 shadow-[0_4px_0_#FB7185] scale-[1.01]'
+              ? 'border-rose-400 shadow-[0_4px_0_#FB7185]'
               : 'border-[#EFE5D2] shadow-[0_3px_0_#E6DCC8] opacity-90'
           } flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -2358,7 +2407,7 @@
           <!-- 玩家 2 卡片 -->
           <div class="lg:col-span-4 bg-white/95 rounded-2xl px-3 py-2 border-3 transition-all ${
             p2Active
-              ? 'border-sky-400 shadow-[0_4px_0_#38BDF8] scale-[1.01]'
+              ? 'border-sky-400 shadow-[0_4px_0_#38BDF8]'
               : 'border-[#EFE5D2] shadow-[0_3px_0_#E6DCC8] opacity-90'
           } flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
