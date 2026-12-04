@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Q版動物頭像五子棋 — 快樂對戰樂園</title>
+  <title>Q版動物頭像五子棋</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -67,25 +67,35 @@
       animation: aimPulse 0.9s infinite ease-in-out;
     }
 
-    /* Stone pop-in animation */
-    @keyframes stonePop {
-      0% {
-        transform: scale(0.35) rotate(-12deg);
-        opacity: 0.4;
-      }
-      70% {
-        transform: scale(1.12) rotate(4deg);
-        opacity: 1;
-      }
-      100% {
-        transform: scale(1) rotate(0deg);
-        opacity: 1;
-      }
+    /* 活體動物公仔：從空中落下、壓縮、回彈，最後站穩 */
+    @keyframes animalDropBounce {
+      0%   { transform: translate3d(0,-86px,48px) scale(.72) rotate(-9deg); opacity: .15; filter: drop-shadow(0 22px 9px rgba(55,35,18,.08)); }
+      48%  { transform: translate3d(0,5px,16px) scale(1.13,.86) rotate(3deg); opacity: 1; filter: drop-shadow(0 2px 2px rgba(55,35,18,.42)); }
+      63%  { transform: translate3d(0,-13px,24px) scale(.96,1.08) rotate(-2deg); }
+      78%  { transform: translate3d(0,2px,14px) scale(1.04,.97) rotate(1deg); }
+      90%  { transform: translate3d(0,-4px,18px) scale(.99,1.02) rotate(-.5deg); }
+      100% { transform: translate3d(0,0,12px) scale(1) rotate(0); opacity: 1; filter: drop-shadow(0 5px 4px rgba(55,35,18,.35)); }
     }
-
     .stone-pop {
-      animation: stonePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      transform-origin: center bottom;
+      animation: animalDropBounce .82s cubic-bezier(.2,.72,.25,1) both;
+      will-change: transform, opacity, filter;
     }
+    .stone-pop svg, .stone-pop img { transform-origin: center bottom; }
+
+    /* 鄰近動物受到落子氣流與碰撞的可愛晃動 */
+    @keyframes animalCollisionNudge {
+      0%,100% { transform: translate3d(0,0,0) rotate(0) scale(1); }
+      18% { transform: translate3d(-3px,-2px,5px) rotate(-5deg) scale(1.04); }
+      42% { transform: translate3d(3px,1px,2px) rotate(4deg) scale(.98,1.03); }
+      68% { transform: translate3d(-1px,-1px,1px) rotate(-2deg) scale(1.01); }
+    }
+    .animal-collision-nudge { animation: animalCollisionNudge .52s cubic-bezier(.2,.8,.25,1) both; }
+    @keyframes animalIdleFloat {
+      0%,100% { transform: translateY(0) rotate(0); }
+      50% { transform: translateY(-1.5px) rotate(.8deg); }
+    }
+    .animal-idle-life { animation: animalIdleFloat 3.2s ease-in-out infinite; }
 
     /* Confetti fall animation */
     @keyframes confettiDrop {
@@ -176,16 +186,12 @@
 
     /* Board impact shake when placing a stone */
     @keyframes boardImpactShake {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      20% { transform: translate(-5px, 3px) rotate(-0.4deg); }
-      40% { transform: translate(5px, -3px) rotate(0.4deg); }
-      60% { transform: translate(-4px, -2px) rotate(-0.25deg); }
-      80% { transform: translate(3px, 2px) rotate(0.25deg); }
+      0%,100% { filter: brightness(1); }
+      24% { filter: brightness(1.08) saturate(1.08); }
+      52% { filter: brightness(.98) saturate(1.04); }
+      76% { filter: brightness(1.04); }
     }
-
-    .board-impact-shake {
-      animation: boardImpactShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-    }
+    .board-impact-shake { animation: boardImpactShake .32s ease-out; }
 
     /* Mini burst particles at placement position */
     @keyframes miniBurstFly {
@@ -342,7 +348,7 @@
       #gomoku-board-frame { transform: perspective(1000px) rotateX(5deg); }
     }
     @media (prefers-reduced-motion: reduce) {
-      #gomoku-board-frame, #gomoku-board-frame * { transition: none !important; }
+      #gomoku-board-frame, #gomoku-board-frame * { transition: none !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
     }
 
     /* Custom scrollbar for drawers/modals */
@@ -1658,6 +1664,21 @@
       const targetCell = document.querySelector(`.board-cell[data-r="${r}"][data-c="${c}"]`);
       if (!targetCell) return;
 
+      // 讓八個方向相鄰的動物像被新公仔輕輕撞到般晃動
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const neighbor = document.querySelector(`.board-cell[data-r="${r + dr}"][data-c="${c + dc}"]`);
+          const animal = neighbor && neighbor.querySelector('.stone-pop');
+          if (animal) {
+            animal.classList.remove('animal-collision-nudge');
+            void animal.offsetWidth;
+            animal.classList.add('animal-collision-nudge');
+            setTimeout(() => animal.classList.remove('animal-collision-nudge'), 560);
+          }
+        }
+      }
+
       // 下棋位置出現「碰！」連動回饋氣泡
       const pongEl = document.createElement('span');
       pongEl.className = 'pong-feedback-badge';
@@ -2175,7 +2196,7 @@
             const animalObj = getAnimalById(playerObj.animalId);
             const exprClass = getStoneExpressionClass(r, c);
             stoneContent = `
-              <div class="w-full h-full rounded-full stone-pop ${exprClass} flex items-center justify-center ${isWin ? 'win-stone ring-4 ring-amber-400 bg-amber-100/90' : ''}">
+              <div class="w-full h-full rounded-full stone-pop animal-idle-life ${exprClass} flex items-center justify-center ${isWin ? 'win-stone ring-4 ring-amber-400 bg-amber-100/90' : ''}">
                 ${renderAnimalSVG(animalObj.id, pNum, true)}
               </div>
             `;
