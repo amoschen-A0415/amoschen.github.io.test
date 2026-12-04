@@ -432,6 +432,33 @@
       .stone-entry .animal-3d-model,.stone-rest .animal-3d-model,.cell-local-bounce,.animal-collision-nudge,.active-turn-avatar { animation-duration:.01ms !important; animation-iteration-count:1 !important; }
     }
 
+
+    /* 棋格上的動物有各自的待機小動作：呼吸、探頭、伸展、搖尾、輕跳與左右張望 */
+    .animal-piece .animal-3d-model { transform-origin: 50% 88%; will-change: transform; animation-delay:var(--idle-delay,0s); }
+    .animal-piece.stone-entry .animal-3d-model { animation:singlePieceBounce .58s cubic-bezier(.2,.78,.25,1) both !important; }
+    .animal-piece.idle-motion-0 .animal-3d-model { animation: animalIdleBreathe 3.8s ease-in-out infinite; }
+    .animal-piece.idle-motion-1 .animal-3d-model { animation: animalIdleLook 5.6s ease-in-out infinite; }
+    .animal-piece.idle-motion-2 .animal-3d-model { animation: animalIdleStretch 6.8s ease-in-out infinite; }
+    .animal-piece.idle-motion-3 .animal-3d-model { animation: animalIdleSway 4.7s ease-in-out infinite; }
+    .animal-piece.idle-motion-4 .animal-3d-model { animation: animalIdleHop 5.2s ease-in-out infinite; }
+    .animal-piece.idle-motion-5 .animal-3d-model { animation: animalIdleWiggle 4.3s ease-in-out infinite; }
+    @keyframes animalIdleBreathe { 0%,100%{transform:scale(1,1)} 50%{transform:scale(1.035,.975)} }
+    @keyframes animalIdleLook { 0%,35%,100%{transform:rotate(0) translateY(0)} 43%{transform:rotate(-4deg) translateY(-2px)} 52%{transform:rotate(4deg) translateY(-1px)} 62%{transform:rotate(0)} }
+    @keyframes animalIdleStretch { 0%,70%,100%{transform:scale(1,1) translateY(0)} 76%{transform:scale(.94,1.08) translateY(-3px)} 84%{transform:scale(1.04,.94) translateY(0)} 90%{transform:scale(1,1)} }
+    @keyframes animalIdleSway { 0%,100%{transform:rotate(0)} 25%{transform:rotate(3deg)} 50%{transform:rotate(0)} 75%{transform:rotate(-3deg)} }
+    @keyframes animalIdleHop { 0%,78%,100%{transform:translateY(0) rotate(0)} 83%{transform:translateY(-7px) rotate(-3deg)} 90%{transform:translateY(0) rotate(2deg)} }
+    @keyframes animalIdleWiggle { 0%,100%{transform:rotate(0) translateX(0)} 30%{transform:rotate(-2deg) translateX(-1px)} 60%{transform:rotate(2deg) translateX(1px)} }
+    .bomb-token { background:radial-gradient(circle,rgba(255,245,190,.94),rgba(255,220,120,.5) 62%,transparent 75%); }
+    .bomb-icon { font-size:clamp(25px,4vw,42px); filter:drop-shadow(0 3px 2px rgba(0,0,0,.28)); animation:bombPulse .72s ease-in-out infinite alternate; }
+    .bomb-label { position:absolute; bottom:2px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:clamp(7px,1vw,10px); font-weight:900; color:#7c2d12; background:#fff7d6; border:1px solid #f59e0b; border-radius:999px; padding:1px 5px; }
+    @keyframes bombPulse { from{transform:scale(.9) rotate(-7deg)} to{transform:scale(1.12) rotate(7deg)} }
+    .bomb-blast { position:absolute; z-index:60; left:50%; top:45%; transform:translate(-50%,-50%); font-size:clamp(24px,4vw,40px); font-weight:1000; color:#c2410c; text-shadow:0 2px white,0 4px 8px #7c2d12; animation:bombText .85s ease-out forwards; pointer-events:none; }
+    @keyframes bombText { 0%{opacity:0;transform:translate(-50%,-50%) scale(.3)} 35%{opacity:1;transform:translate(-50%,-70%) scale(1.3)} 100%{opacity:0;transform:translate(-50%,-120%) scale(.85)} }
+    .bomb-particle { position:absolute; z-index:55; left:50%; top:50%; width:8px;height:8px;border-radius:50%;background:#fb923c;box-shadow:0 0 8px #facc15; pointer-events:none; animation:bombParticle .72s ease-out forwards; }
+    @keyframes bombParticle { to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)} }
+    .bomb-smoke { position:absolute;z-index:60;left:50%;top:35%;font-size:28px;animation:bombSmoke .85s ease-out forwards;pointer-events:none; }
+    @keyframes bombSmoke { to{opacity:0;transform:translateY(-28px) scale(1.5)} }
+    @media (prefers-reduced-motion:reduce) { .animal-piece .animal-3d-model,.bomb-icon { animation:none !important; } }
   </style>
 </head>
 <body class="storybook-bg min-h-screen flex flex-col">
@@ -670,6 +697,8 @@
           currentTurn: state.currentTurn,
           cursor: state.cursor,
           lastMove: state.lastMove,
+          bomb: state.bomb,
+          movesSinceBomb: state.movesSinceBomb,
           winner: state.winner,
           loser: state.loser,
           rematchDecision: state.rematchDecision,
@@ -740,6 +769,8 @@
         currentTurn: 1, // 1 = Player 1, 2 = Player 2
         cursor: { r: center, c: center },
         lastMove: null, // { r, c, player }
+        bomb: null, // { r, c }：待觸發的隨機炸彈格
+        movesSinceBomb: 0,
         winner: null, // 1, 2, or 'draw'
         loser: null, // 1 or 2 when winner is 1 or 2
         rematchDecision: null, // null | 'pending' | 'completed'
@@ -788,6 +819,8 @@
       if (typeof merged.aiPlayerNum === 'undefined') merged.aiPlayerNum = null;
       if (typeof merged.aiStrength === 'undefined') merged.aiStrength = 55;
       if (typeof merged.soloConnectedAt === 'undefined') merged.soloConnectedAt = null;
+      if (typeof merged.bomb === 'undefined') merged.bomb = null;
+      if (typeof merged.movesSinceBomb !== 'number') merged.movesSinceBomb = 0;
       merged.players = {
         1: Object.assign(base.players[1], (parsed && parsed.players && parsed.players[1]) || {}),
         2: Object.assign(base.players[2], (parsed && parsed.players && parsed.players[2]) || {})
@@ -1835,6 +1868,36 @@
       }
     }
 
+    function triggerBombExplosionEffect(r, c, victim) {
+      const cell = document.querySelector(`.board-cell[data-r="${r}"][data-c="${c}"]`);
+      if (cell) {
+        const burst = document.createElement('span');
+        burst.className = 'bomb-blast';
+        burst.textContent = '轟！';
+        cell.appendChild(burst);
+        setTimeout(() => burst.remove(), 900);
+      }
+      if (victim) {
+        const victimCell = document.querySelector(`.board-cell[data-r="${victim.r}"][data-c="${victim.c}"]`);
+        if (victimCell) {
+          const puff = document.createElement('span');
+          puff.className = 'bomb-smoke';
+          puff.textContent = '💨';
+          victimCell.appendChild(puff);
+          setTimeout(() => puff.remove(), 900);
+        }
+      }
+      for (let i = 0; i < 22; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'bomb-particle';
+        const angle = Math.PI * 2 * i / 22;
+        const dist = 35 + (i % 4) * 12;
+        dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        if (cell) { cell.appendChild(dot); setTimeout(() => dot.remove(), 760); }
+      }
+    }
+
     function triggerPhoneVibrate(pattern = [70, 40, 90]) {
       try {
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -1924,9 +1987,47 @@
         return;
       }
 
+      // 踩中炸彈：不在該格落子，改為隨機炸掉自己的一顆棋子，並消耗這一手。
+      if (gameState.bomb && gameState.bomb.r === r && gameState.bomb.c === c) {
+        const nextState = JSON.parse(JSON.stringify(gameState));
+        const ownStones = [];
+        for (let rr = 0; rr < nextState.boardSize; rr++) {
+          for (let cc = 0; cc < nextState.boardSize; cc++) {
+            if (nextState.board[rr][cc] === activePlayerNum) ownStones.push({ r: rr, c: cc });
+          }
+        }
+        const victim = ownStones.length ? ownStones[Math.floor(Math.random() * ownStones.length)] : null;
+        nextState.bomb = null;
+        nextState.movesSinceBomb = 0;
+        if (victim) nextState.board[victim.r][victim.c] = null;
+        nextState.lastMove = null;
+        nextState.currentTurn = activePlayerNum === 1 ? 2 : 1;
+        savePersistedState(nextState);
+        SoundFX.blocked();
+        renderAll();
+        triggerBombExplosionEffect(r, c, victim);
+        triggerPhoneVibrate([120, 50, 120, 50, 220]);
+        showToast(victim ? `轟！${gameState.players[activePlayerNum].nickname}踩到炸彈，自己的${gameState.players[activePlayerNum].nickname}棋子被炸飛一顆！` : '轟！踩到炸彈了，幸好還沒有棋子被炸掉！', 'warn');
+        maybeTriggerAIMove();
+        return;
+      }
+
       const nextState = JSON.parse(JSON.stringify(gameState));
       nextState.board[r][c] = activePlayerNum;
       nextState.lastMove = { r, c, player: activePlayerNum };
+      nextState.movesSinceBomb = (Number(nextState.movesSinceBomb) || 0) + 1;
+      if (!nextState.bomb && nextState.movesSinceBomb >= 2) {
+        const empty = [];
+        for (let rr = 0; rr < nextState.boardSize; rr++) {
+          for (let cc = 0; cc < nextState.boardSize; cc++) {
+            if (nextState.board[rr][cc] === null) empty.push({ r: rr, c: cc });
+          }
+        }
+        if (empty.length) {
+          nextState.bomb = empty[Math.floor(Math.random() * empty.length)];
+          nextState.movesSinceBomb = 0;
+        }
+      }
       if (actorRole === 'p1' || actorRole === 'p2' || activeView !== 'board') {
         triggerPhoneVibrate([85, 35, 85]);
       }
@@ -1972,7 +2073,7 @@
       SoundFX.place();
       renderAll();
       triggerBoardImpactEffect(r, c, activePlayerNum);
-      showToast(`碰！${gameState.players[activePlayerNum].nickname} 落子完成！`, 'success');
+      showToast(nextState.bomb && !gameState.bomb ? `碰！${gameState.players[activePlayerNum].nickname} 落子完成！💣 炸彈出現在棋盤上了！` : `碰！${gameState.players[activePlayerNum].nickname} 落子完成！`, nextState.bomb && !gameState.bomb ? 'warn' : 'success');
       maybeTriggerAIMove();
     }
 
@@ -2108,6 +2209,8 @@
       nextState.currentTurn = 1;
       nextState.cursor = { r: center, c: center };
       nextState.lastMove = null;
+      nextState.bomb = null;
+      nextState.movesSinceBomb = 0;
       nextState.winner = null;
       nextState.loser = null;
       nextState.rematchDecision = null;
@@ -2325,12 +2428,13 @@
             const animalObj = getAnimalById(playerObj.animalId);
             const exprClass = getStoneExpressionClass(r, c);
             stoneContent = `
-              <div class="w-full h-full animal-piece ${isLast ? 'stone-entry' : 'stone-rest'} ${exprClass} flex items-end justify-center ${isWin ? 'win-stone' : ''}">
+              <div class="w-full h-full animal-piece idle-motion-${(r * 7 + c * 11 + pNum) % 6} ${isLast ? 'stone-entry' : 'stone-rest'} ${exprClass} flex items-end justify-center ${isWin ? 'win-stone' : ''}" style="--idle-delay:-${((r * 3 + c * 5 + pNum) % 9) * 0.43}s">
                 ${renderAnimalSVG(animalObj.id, pNum, true)}
               </div>
             `;
           }
 
+          const isBomb = !!gameState.bomb && gameState.bomb.r === r && gameState.bomb.c === c;
           const cursorRing = isCursor
             ? `aim-cursor ring-4 sm:ring-[5px] ${gameState.currentTurn === 1 ? 'ring-rose-600 bg-rose-200/90 shadow-[0_0_0_3px_#FFE4E6]' : 'ring-sky-600 bg-sky-200/90 shadow-[0_0_0_3px_#E0F2FE]'} z-20`
             : '';
@@ -2351,6 +2455,7 @@
               class="board-cell aspect-square w-full ${stone ? 'p-0' : 'p-0.5'} rounded-xl sm:rounded-2xl bg-[#FFF6E0]/95 border ${isCursor ? 'border-2 border-white' : 'border-[#E5C68B]/80'} shadow-[inset_0_-2px_0_rgba(217,175,102,0.35)] flex items-center justify-center relative transition-all ${winCellHighlight} ${cursorRing} ${lastMoveDot}"
             >
               ${isCursor ? `<span class="pointer-events-none absolute -top-2.5 -right-2.5 z-30 px-1.5 py-0.5 rounded-full text-[10px] font-black text-white ${gameState.currentTurn === 1 ? 'bg-rose-600' : 'bg-sky-600'} shadow">選中</span>` : ''}
+              ${isBomb ? `<span class="bomb-token absolute inset-0 z-30 flex items-center justify-center pointer-events-none" aria-label="炸彈"><span class="bomb-icon">💣</span><span class="bomb-label">小心炸彈！</span></span>` : ''}
               ${stoneContent}
             </div>
           `;
