@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Q版動物頭像五子棋</title>
+  <title>Q版動物頭像五子棋 — 快樂對戰樂園</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -302,6 +302,30 @@
       animation: stoneHappyNod 2.8s infinite ease-in-out;
     }
 
+
+
+    /* ===== 完整 3D 動物公仔（全身比例、立體毛色、四肢與投影） ===== */
+    .animal-3d-wrap { width:100%; height:100%; overflow:visible; perspective:520px; transform-style:preserve-3d; }
+    .animal-3d-model { display:block; width:100%; height:100%; overflow:visible; transform-origin:50% 88%; filter:drop-shadow(0 4px 3px rgba(48,31,18,.28)); }
+    .animal-3d-model .stone-blink-lid { display:none; }
+    .animal-3d-wrap .animal-player-badge { width:22%; right:-1%; bottom:0; font-size:clamp(8px,1.8vw,12px); }
+    .board-cell { overflow:visible !important; }
+    .board-cell > .stone-pop { width:100%; height:100%; min-height:0; border-radius:0 !important; overflow:visible; z-index:4; }
+    .board-cell .animal-3d-wrap { width:112%; height:112%; margin-top:-8%; }
+    .board-cell .animal-3d-model { filter:drop-shadow(0 5px 3px rgba(45,29,15,.38)); }
+    .animal-3d-model { animation: toyBreathing 3.1s ease-in-out infinite; }
+    @keyframes toyBreathing { 0%,100%{transform:translateY(0) rotateY(-3deg) scale(1)} 50%{transform:translateY(-1.5px) rotateY(3deg) scale(1.015)} }
+    .stone-pop { animation: animalDropBounce .82s cubic-bezier(.2,.72,.25,1) both; }
+    .stone-pop .animal-3d-model { animation: toyLanding .82s cubic-bezier(.2,.72,.25,1) both, toyBreathing 3.1s ease-in-out 1s infinite; }
+    @keyframes toyLanding { 0%{transform:translateY(-75px) scale(.78) rotate(-8deg);opacity:.1} 52%{transform:translateY(2px) scale(1.12,.84) rotate(3deg);opacity:1} 68%{transform:translateY(-12px) scale(.96,1.08) rotate(-2deg)} 84%{transform:translateY(2px) scale(1.03,.96)} 100%{transform:translateY(0) scale(1) rotate(0);opacity:1} }
+    .animal-collision-nudge .animal-3d-model { animation: toyCollision .52s ease-out both !important; }
+    @keyframes toyCollision { 0%,100%{transform:translateX(0) rotate(0)} 22%{transform:translateX(-3px) rotate(-6deg)} 48%{transform:translateX(3px) rotate(5deg)} 72%{transform:translateX(-1px) rotate(-2deg)} }
+    .impact-shockwave { position:absolute; left:50%; top:55%; width:22%; aspect-ratio:1; border:3px solid rgba(255,255,255,.95); border-radius:50%; transform:translate(-50%,-50%) scale(.3); pointer-events:none; z-index:32; animation:impactWave .55s ease-out forwards; box-shadow:0 0 0 3px rgba(245,158,11,.5),0 0 16px rgba(255,255,255,.8); }
+    @keyframes impactWave { to{transform:translate(-50%,-50%) scale(4.2);opacity:0} }
+    .impact-star { position:absolute; left:50%; top:50%; z-index:34; pointer-events:none; font-size:13px; line-height:1; animation:impactStarFly .62s cubic-bezier(.16,1,.3,1) forwards; }
+    @keyframes impactStarFly { 0%{transform:translate(-50%,-50%) scale(.25) rotate(0);opacity:1} 100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(140deg);opacity:0} }
+    .board-impact-shake { animation:boardImpactShake .32s ease-out; }
+    @media (prefers-reduced-motion:reduce) { .animal-3d-model,.stone-pop,.impact-shockwave,.impact-star { animation-duration:.01ms !important; animation-iteration-count:1 !important; } }
 
     /* ===== 3D 棋盤展示層：木質立體棋桌、浮雕格與懸浮棋子 ===== */
     #gomoku-board-frame {
@@ -979,7 +1003,7 @@
         }
         savePersistedState(nextState);
         if (announce) {
-          showToast(`玩家 ${pNum} 已連線！請選擇動物頭像與輸入暱稱`, 'success');
+          showToast(`玩家 ${pNum} 已連線！請選擇3D 動物角色與輸入暱稱`, 'success');
         }
       } else if (!nextState.players[otherNum].connected && !nextState.aiMode && !nextState.soloConnectedAt) {
         nextState.soloConnectedAt = Date.now();
@@ -1092,30 +1116,67 @@
     };
 
     /**
-     * 顯示水彩繪本動物頭像。
-     * 保留原本 renderAnimalSVG 呼叫介面，讓棋盤、玩家欄、
-     * 手機選角及勝利畫面共用同一套新圖像。
+     * 完整 3D 立體動物公仔：頭、身體、四肢、尾巴與各物種特徵。
+     * 使用具體積漸層與高光的 SVG 立體造型，讓選角、玩家資訊、棋盤棋子、
+     * 手機控制器與勝利畫面共用同一隻完整動物，而不是頭像。
      */
     function renderAnimalSVG(animalId, playerNum = 1, showBadge = true) {
       const a = getAnimalById(animalId);
-      const portrait = ANIMAL_PORTRAITS[animalId] || ANIMAL_PORTRAITS.deer;
       const badgeColor = playerNum === 1 ? '#E11D48' : '#0284C7';
       const badgeText = playerNum === 1 ? '1' : '2';
-      const expressionClass = getStoneExpressionClass(0, 0);
-
+      const models = {
+        deer:  {coat:'#C98B52', light:'#F6D5A5', dark:'#87512F', inner:'#E8B6A0', ears:'<path d="M34 39 Q12 8 24 5 Q43 11 47 34Z"/><path d="M86 39 Q108 8 96 5 Q77 11 73 34Z"/>', extras:'<path d="M43 20 Q35 2 39 1 M39 1 L32 0 M39 1 L44 0 M77 20 Q85 2 81 1 M81 1 L88 0 M81 1 L76 0" fill="none" stroke="#9A6A3E" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="70" r="2.3" fill="#FFF1D6"/><circle cx="72" cy="70" r="2.3" fill="#FFF1D6"/>', muzzle:'#F6E6D0', nose:'#65412D', tail:'<path d="M91 88 Q111 82 104 70" fill="none" stroke="#C98B52" stroke-width="9" stroke-linecap="round"/>'},
+        cat:   {coat:'#9AA5B1', light:'#E7EDF2', dark:'#56616D', inner:'#E7A7B5', ears:'<path d="M34 43 L30 7 Q48 17 52 39Z"/><path d="M86 43 L90 7 Q72 17 68 39Z"/>', extras:'<path d="M36 18 L42 35 M84 18 L78 35" stroke="#65717D" stroke-width="3"/>', muzzle:'#F5F0EA', nose:'#B96D78', tail:'<path d="M91 91 Q116 87 108 65 Q105 56 112 52" fill="none" stroke="#778390" stroke-width="10" stroke-linecap="round"/>'},
+        pig:   {coat:'#F3A9B8', light:'#FFE0E7', dark:'#C96F86', inner:'#D97991', ears:'<path d="M35 42 Q20 5 48 25 L52 43Z"/><path d="M85 42 Q100 5 72 25 L68 43Z"/>', extras:'<ellipse cx="60" cy="54" rx="17" ry="13" fill="#F7B7C5" stroke="#C96F86" stroke-width="2"/><ellipse cx="54" cy="54" rx="2.7" ry="4.5" fill="#A94D66"/><ellipse cx="66" cy="54" rx="2.7" ry="4.5" fill="#A94D66"/>', muzzle:'#FFDCE4', nose:'#C96F86', tail:'<path d="M91 91 q17 -10 12 -20 q-8 -9 -13 1 q-4 8 5 8" fill="none" stroke="#E78FA4" stroke-width="5" stroke-linecap="round"/>'},
+        lion:  {coat:'#E6A23C', light:'#FFE0A0', dark:'#A85F22', inner:'#C98239', ears:'<circle cx="60" cy="48" r="38" fill="#B96C25" stroke="#8F4D1F" stroke-width="3"/><circle cx="60" cy="48" r="30" fill="#E8A13A"/><circle cx="34" cy="34" r="10"/><circle cx="86" cy="34" r="10"/>', extras:'<path d="M40 25 Q60 12 80 25" fill="none" stroke="#FFD27B" stroke-width="5" stroke-linecap="round"/>', muzzle:'#FFE5B8', nose:'#78411F', tail:'<path d="M91 92 Q113 92 107 71" fill="none" stroke="#D88B32" stroke-width="8" stroke-linecap="round"/><circle cx="107" cy="69" r="6" fill="#8E4A20"/>'},
+        tiger: {coat:'#E97832', light:'#FFD49A', dark:'#713B26', inner:'#F3A1A0', ears:'<path d="M35 42 Q28 13 48 27 L52 43Z"/><path d="M85 42 Q92 13 72 27 L68 43Z"/>', extras:'<path d="M42 35 L49 46 M78 35 L71 46 M37 58 L47 62 M83 58 L73 62 M45 83 L53 89 M75 83 L67 89" stroke="#4A3028" stroke-width="5" stroke-linecap="round"/>', muzzle:'#FFF0D8', nose:'#7B3C2C', tail:'<path d="M91 91 Q114 87 107 66" fill="none" stroke="#E97832" stroke-width="9" stroke-linecap="round"/><path d="M107 77 l-7 -3 M109 67 l-8 -2" stroke="#4A3028" stroke-width="4"/>'},
+        fox:   {coat:'#E87932', light:'#FFE0B6', dark:'#A54422', inner:'#F2B2A0', ears:'<path d="M33 46 L25 2 Q49 15 51 40Z"/><path d="M87 46 L95 2 Q71 15 69 40Z"/>', extras:'<path d="M26 5 L34 29 L43 24Z M94 5 L86 29 L77 24Z" fill="#F7E8D9"/><path d="M43 83 Q60 99 77 83" fill="none" stroke="#FFF4E4" stroke-width="7"/>', muzzle:'#FFF2E3', nose:'#382D2A', tail:'<path d="M91 92 Q117 91 108 64 Q105 56 99 63" fill="none" stroke="#D86B2D" stroke-width="13" stroke-linecap="round"/><path d="M99 63 Q110 56 108 70" fill="none" stroke="#FFF1DF" stroke-width="9" stroke-linecap="round"/>'},
+        bunny: {coat:'#F0E8E8', light:'#FFFFFF', dark:'#B8A9AE', inner:'#E9A5B7', ears:'<path d="M43 39 Q24 -4 38 1 Q54 9 55 39Z"/><path d="M77 39 Q96 -4 82 1 Q66 9 65 39Z"/>', extras:'<path d="M43 9 Q40 4 40 15 L48 34 M77 9 Q80 4 80 15 L72 34" fill="none" stroke="#E9A5B7" stroke-width="7" stroke-linecap="round"/>', muzzle:'#FFF8F8', nose:'#D889A1', tail:'<circle cx="94" cy="94" r="9" fill="#FFFFFF" stroke="#CFC3C8" stroke-width="2"/>'},
+        panda: {coat:'#F4F4F0', light:'#FFFFFF', dark:'#20252B', inner:'#59616B', ears:'<circle cx="34" cy="34" r="13" fill="#252A30"/><circle cx="86" cy="34" r="13" fill="#252A30"/>', extras:'<ellipse cx="45" cy="50" rx="9" ry="13" fill="#252A30" transform="rotate(25 45 50)"/><ellipse cx="75" cy="50" rx="9" ry="13" fill="#252A30" transform="rotate(-25 75 50)"/>', muzzle:'#FFFFFF', nose:'#20252B', tail:'<circle cx="95" cy="93" r="7" fill="#252A30"/>'},
+        koala: {coat:'#9BA8B4', light:'#E5EAF0', dark:'#5E6A76', inner:'#E9B1B6', ears:'<circle cx="29" cy="43" r="19"/><circle cx="91" cy="43" r="19"/><circle cx="29" cy="43" r="11" fill="#E9B1B6"/><circle cx="91" cy="43" r="11" fill="#E9B1B6"/>', extras:'<ellipse cx="60" cy="57" rx="7" ry="11" fill="#30343B"/>', muzzle:'#E7E9EA', nose:'#30343B', tail:'<circle cx="96" cy="92" r="6" fill="#87939E"/>'},
+        dog:   {coat:'#D5A15D', light:'#F8D9A6', dark:'#8A5B32', inner:'#B87563', ears:'<path d="M37 35 Q14 25 22 64 Q29 78 47 57Z"/><path d="M83 35 Q106 25 98 64 Q91 78 73 57Z"/>', extras:'<path d="M40 84 Q60 96 80 84" fill="none" stroke="#F5D8AB" stroke-width="7" stroke-linecap="round"/>', muzzle:'#F4D9B5', nose:'#49332A', tail:'<path d="M91 89 Q112 82 107 63" fill="none" stroke="#C58C4B" stroke-width="9" stroke-linecap="round"/>'}
+      };
+      const m = models[animalId] || models.deer;
+      const eyePatches = animalId === 'panda' ? m.extras : '';
+      const noseShape = animalId === 'pig' ? '' : `<path d="M57 65 Q60 68 63 65" fill="none" stroke="#6B4140" stroke-width="1.8" stroke-linecap="round"/>`;
+      const stripeBody = animalId === 'tiger' ? '<path d="M42 89 l8 8 M78 89 l-8 8" stroke="#4A3028" stroke-width="4" stroke-linecap="round"/>' : '';
       return `
-        <span class="animal-portrait-wrap" aria-label="${a.name}">
-          <img
-            class="animal-portrait-image ${expressionClass}"
-            src="${portrait}"
-            alt="${a.name}"
-            draggable="false"
-          />
-          ${showBadge ? `
-            <span class="animal-player-badge" style="background:${badgeColor}">
-              ${badgeText}
-            </span>
-          ` : ''}
+        <span class="animal-portrait-wrap animal-3d-wrap" aria-label="${a.name}立體全身公仔">
+          <svg class="animal-3d-model ${getStoneExpressionClass(0,0)}" viewBox="0 0 120 140" role="img" aria-label="${a.name}完整立體動物公仔" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="fur-${animalId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.light}"/><stop offset=".48" stop-color="${m.coat}"/><stop offset="1" stop-color="${m.dark}"/></linearGradient>
+              <linearGradient id="belly-${animalId}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${m.light}"/><stop offset="1" stop-color="${m.muzzle}"/></linearGradient>
+              <radialGradient id="head-${animalId}" cx="32%" cy="22%" r="78%"><stop offset="0" stop-color="${m.light}"/><stop offset=".62" stop-color="${m.coat}"/><stop offset="1" stop-color="${m.dark}"/></radialGradient>
+              <filter id="toy-shadow-${animalId}" x="-35%" y="-30%" width="170%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <ellipse cx="60" cy="130" rx="35" ry="6" fill="#49301F" opacity=".22"/>
+            <g filter="url(#toy-shadow-${animalId})" stroke-linejoin="round">
+              ${m.tail}
+              <path d="M40 91 Q35 105 37 119 Q39 126 48 123 L52 101Z" fill="url(#fur-${animalId})" stroke="${m.dark}" stroke-width="2"/>
+              <path d="M68 101 L72 122 Q78 128 84 122 Q85 106 78 91Z" fill="url(#fur-${animalId})" stroke="${m.dark}" stroke-width="2"/>
+              <path d="M43 83 Q60 72 77 83 Q88 96 81 112 Q75 123 60 123 Q45 123 39 112 Q32 96 43 83Z" fill="url(#fur-${animalId})" stroke="${m.dark}" stroke-width="2.4"/>
+              <ellipse cx="60" cy="101" rx="13" ry="17" fill="url(#belly-${animalId})" opacity=".92"/>
+              ${stripeBody}
+              <path d="M40 84 Q29 91 31 105 Q34 112 42 108 L49 91Z" fill="url(#fur-${animalId})" stroke="${m.dark}" stroke-width="2"/>
+              <path d="M80 84 Q91 91 89 105 Q86 112 78 108 L71 91Z" fill="url(#fur-${animalId})" stroke="${m.dark}" stroke-width="2"/>
+              <ellipse cx="44" cy="121" rx="9" ry="5" fill="${m.dark}"/><ellipse cx="77" cy="121" rx="9" ry="5" fill="${m.dark}"/>
+              <ellipse cx="60" cy="124" rx="10" ry="4" fill="${m.dark}" opacity=".45"/>
+              ${m.ears}
+              <ellipse cx="60" cy="51" rx="30" ry="29" fill="url(#head-${animalId})" stroke="${m.dark}" stroke-width="2.4"/>
+              ${eyePatches}
+              ${animalId==='panda' ? '' : `<ellipse cx="47" cy="39" rx="12" ry="6" fill="#FFFFFF" opacity=".22" transform="rotate(-22 47 39)"/>`}
+              <ellipse cx="49" cy="52" rx="3.3" ry="4.1" fill="#28252A"/><ellipse cx="71" cy="52" rx="3.3" ry="4.1" fill="#28252A"/>
+              <circle cx="50" cy="50.5" r="1.1" fill="#FFFFFF"/><circle cx="72" cy="50.5" r="1.1" fill="#FFFFFF"/>
+              <ellipse cx="43" cy="62" rx="6" ry="3.5" fill="#F28E9E" opacity=".55"/><ellipse cx="77" cy="62" rx="6" ry="3.5" fill="#F28E9E" opacity=".55"/>
+              <ellipse cx="60" cy="65" rx="13" ry="9" fill="${m.muzzle}" stroke="${m.dark}" stroke-width="1.4"/>
+              <path d="M56 62 Q60 58 64 62 Q63 67 60 67 Q57 67 56 62Z" fill="${m.nose}"/>
+              ${noseShape}
+              <path d="M60 68 Q55 74 51 70 M60 68 Q65 74 69 70" fill="none" stroke="#69464A" stroke-width="1.7" stroke-linecap="round"/>
+              ${animalId === 'panda' ? '' : m.extras}
+              <path d="M43 30 Q60 18 77 30" fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".25" stroke-linecap="round"/>
+            </g>
+          </svg>
+          ${showBadge ? `<span class="animal-player-badge" style="background:${badgeColor}">${badgeText}</span>` : ''}
         </span>
       `;
     }
@@ -1660,11 +1721,10 @@
         void boardFrame.offsetWidth;
         boardFrame.classList.add('board-impact-shake');
       }
-
       const targetCell = document.querySelector(`.board-cell[data-r="${r}"][data-c="${c}"]`);
       if (!targetCell) return;
 
-      // 讓八個方向相鄰的動物像被新公仔輕輕撞到般晃動
+      // 每一手都讓落點周圍的既有公仔產生輕微碰撞反應
       for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
           if (dr === 0 && dc === 0) continue;
@@ -1674,35 +1734,51 @@
             animal.classList.remove('animal-collision-nudge');
             void animal.offsetWidth;
             animal.classList.add('animal-collision-nudge');
-            setTimeout(() => animal.classList.remove('animal-collision-nudge'), 560);
+            setTimeout(() => animal.classList.remove('animal-collision-nudge'), 580);
           }
         }
       }
 
-      // 下棋位置出現「碰！」連動回饋氣泡
+      // 落點必定出現「碰！」、擴散衝擊波與星星粒子
       const pongEl = document.createElement('span');
       pongEl.className = 'pong-feedback-badge';
       pongEl.textContent = '碰！';
       targetCell.appendChild(pongEl);
-      setTimeout(() => pongEl.remove(), 680);
+      setTimeout(() => pongEl.remove(), 700);
 
+      const wave = document.createElement('span');
+      wave.className = 'impact-shockwave';
+      targetCell.appendChild(wave);
+      setTimeout(() => wave.remove(), 620);
+
+      const burstEmojis = playerNum === 1 ? ['✦','★','●','✧','✦'] : ['✦','◆','●','✧','★'];
       const burstColors = playerNum === 1
-        ? ['#FB7185', '#FBBF24', '#F97316', '#FDE047', '#FFFFFF']
-        : ['#38BDF8', '#34D399', '#FBBF24', '#A78BFA', '#FFFFFF'];
-
-      const count = 12;
+        ? ['#FB7185','#FBBF24','#F97316','#FDE047','#FFFFFF']
+        : ['#38BDF8','#34D399','#FBBF24','#A78BFA','#FFFFFF'];
+      const count = 18;
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count;
-        const dist = 26 + (i % 2) * 12;
-        const dx = `${Math.round(Math.cos(angle) * dist)}px`;
-        const dy = `${Math.round(Math.sin(angle) * dist)}px`;
+        const dist = 25 + (i % 3) * 11;
         const dot = document.createElement('span');
         dot.className = 'mini-burst-dot';
-        dot.style.setProperty('--dx', dx);
-        dot.style.setProperty('--dy', dy);
+        dot.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
+        dot.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`);
         dot.style.backgroundColor = burstColors[i % burstColors.length];
+        dot.style.width = `${6 + (i % 3) * 2}px`;
+        dot.style.height = dot.style.width;
         targetCell.appendChild(dot);
-        setTimeout(() => dot.remove(), 500);
+        setTimeout(() => dot.remove(), 520);
+
+        if (i % 3 === 0) {
+          const star = document.createElement('span');
+          star.className = 'impact-star';
+          star.textContent = burstEmojis[(i / 3) % burstEmojis.length];
+          star.style.color = burstColors[i % burstColors.length];
+          star.style.setProperty('--dx', `${Math.round(Math.cos(angle + .18) * (dist + 12))}px`);
+          star.style.setProperty('--dy', `${Math.round(Math.sin(angle + .18) * (dist + 12))}px`);
+          targetCell.appendChild(star);
+          setTimeout(() => star.remove(), 680);
+        }
       }
     }
 
@@ -2114,14 +2190,14 @@
                 </div>
                 <div class="font-kid text-xl font-bold text-[#2D2A32]">${p1.joined ? escapeHTML(p1.nickname) : (p1.connected ? '已連線（尚未設定暱稱）' : '尚未連線')}</div>
                 <div class="text-xs text-[#6E6778] mt-0.5">
-                  ${p1.joined ? `頭像：<strong>${escapeHTML(getAnimalById(p1.animalId).name)}</strong>` : '步驟 1：先 QR 連線 → 步驟 2：選頭像與暱稱'}
+                  ${p1.joined ? `頭像：<strong>${escapeHTML(getAnimalById(p1.animalId).name)}</strong>` : '步驟 1：先 QR 連線 → 步驟 2：選動物角色與暱稱'}
                 </div>
               </div>
 
               <div class="bg-[#FFFDF7] border-2 border-dashed border-rose-200 rounded-3xl p-3.5 w-full flex flex-col items-center">
                 <div id="lobby-qr-p1" class="bg-white p-2 rounded-2xl border border-rose-100 shadow-xs flex items-center justify-center min-h-[168px]"></div>
                 <p class="text-[11px] text-[#6E6778] mt-2">
-                  請使用手機掃描 QR 碼連線，連線後再選頭像與暱稱
+                  請使用手機掃描 QR 碼連線，連線後再選動物角色與暱稱
                 </p>
               </div>
             </section>
@@ -2145,14 +2221,14 @@
                 </div>
                 <div class="font-kid text-xl font-bold text-[#2D2A32]">${p2.joined ? escapeHTML(p2.nickname) : (p2.connected ? '已連線（尚未設定暱稱）' : '尚未連線')}</div>
                 <div class="text-xs text-[#6E6778] mt-0.5">
-                  ${p2.joined ? `頭像：<strong>${escapeHTML(getAnimalById(p2.animalId).name)}</strong>` : '步驟 1：先 QR 連線 → 步驟 2：選頭像與暱稱'}
+                  ${p2.joined ? `頭像：<strong>${escapeHTML(getAnimalById(p2.animalId).name)}</strong>` : '步驟 1：先 QR 連線 → 步驟 2：選動物角色與暱稱'}
                 </div>
               </div>
 
               <div class="bg-[#FFFDF7] border-2 border-dashed border-sky-200 rounded-3xl p-3.5 w-full flex flex-col items-center">
                 <div id="lobby-qr-p2" class="bg-white p-2 rounded-2xl border border-sky-100 shadow-xs flex items-center justify-center min-h-[168px]"></div>
                 <p class="text-[11px] text-[#6E6778] mt-2">
-                  請使用手機掃描 QR 碼連線，連線後再選頭像與暱稱
+                  請使用手機掃描 QR 碼連線，連線後再選動物角色與暱稱
                 </p>
               </div>
             </section>
@@ -2196,7 +2272,7 @@
             const animalObj = getAnimalById(playerObj.animalId);
             const exprClass = getStoneExpressionClass(r, c);
             stoneContent = `
-              <div class="w-full h-full rounded-full stone-pop animal-idle-life ${exprClass} flex items-center justify-center ${isWin ? 'win-stone ring-4 ring-amber-400 bg-amber-100/90' : ''}">
+              <div class="w-full h-full stone-pop animal-idle-life ${exprClass} flex items-end justify-center ${isWin ? 'win-stone' : ''}">
                 ${renderAnimalSVG(animalObj.id, pNum, true)}
               </div>
             `;
@@ -2339,10 +2415,10 @@
               歡迎加入房間「${ROOM_CODE}」！
             </h2>
             <p class="text-xs sm:text-sm text-[#6E6778] mt-2 mb-5">
-              請先確認連線，連線成功後再選擇你的動物頭像與輸入暱稱！
+              請先確認連線，連線成功後再選擇你的3D 動物角色與輸入暱稱！
             </p>
             <button id="btn-confirm-connect" class="toy-btn w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-kid text-lg font-bold shadow-[0_5px_0_#047857] cursor-pointer">
-              🔗 確認連線，下一步選頭像與暱稱
+              🔗 確認連線，下一步選動物角色與暱稱
             </button>
           </div>
         `;
@@ -2407,7 +2483,7 @@
                   : '兩位手機都完成設定後進入遊戲；若 30 秒內無第二位連線則自動加入 AI 對戰（30-80%）！')}
             </p>
 
-            <!-- 動物頭像六選一 -->
+            <!-- 3D 動物公仔角色選擇 -->
             <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mb-5">
               ${animalCardsHTML}
             </div>
