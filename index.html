@@ -156,16 +156,16 @@
       top: 50%;
       z-index: 35;
       pointer-events: none;
-      padding: 2px 8px;
+      padding: 4px 12px;
       border-radius: 9999px;
-      font-weight: 900;
-      font-size: 0.85rem;
+      font-weight: 1000;
+      font-size: 1.05rem;
       color: #FFFFFF;
       background: linear-gradient(135deg, #F97316, #EF4444);
       border: 2px solid #FEF08A;
-      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.45);
+      box-shadow: 0 5px 16px rgba(239, 68, 68, 0.58), 0 0 0 3px rgba(255,255,255,.55);
       white-space: nowrap;
-      animation: pongBubble 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: pongBubble 0.98s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Active player avatar glow & vibration on turn */
@@ -214,7 +214,7 @@
       border-radius: 9999px;
       pointer-events: none;
       z-index: 30;
-      animation: miniBurstFly 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: miniBurstFly 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     /* Anthropomorphic stone expressions (blink / look left / look right / happy bounce) */
@@ -320,7 +320,7 @@
     @keyframes toyLanding { 0%{transform:translateY(-75px) scale(.78) rotate(-8deg);opacity:.1} 52%{transform:translateY(2px) scale(1.12,.84) rotate(3deg);opacity:1} 68%{transform:translateY(-12px) scale(.96,1.08) rotate(-2deg)} 84%{transform:translateY(2px) scale(1.03,.96)} 100%{transform:translateY(0) scale(1) rotate(0);opacity:1} }
     .animal-collision-nudge .animal-3d-model { animation: toyCollision .52s ease-out both !important; }
     @keyframes toyCollision { 0%,100%{transform:translateX(0) rotate(0)} 22%{transform:translateX(-3px) rotate(-6deg)} 48%{transform:translateX(3px) rotate(5deg)} 72%{transform:translateX(-1px) rotate(-2deg)} }
-    .impact-shockwave { position:absolute; left:50%; top:55%; width:22%; aspect-ratio:1; border:3px solid rgba(255,255,255,.95); border-radius:50%; transform:translate(-50%,-50%) scale(.3); pointer-events:none; z-index:32; animation:impactWave .55s ease-out forwards; box-shadow:0 0 0 3px rgba(245,158,11,.5),0 0 16px rgba(255,255,255,.8); }
+    .impact-shockwave { position:absolute; left:50%; top:55%; width:22%; aspect-ratio:1; border:3px solid rgba(255,255,255,.95); border-radius:50%; transform:translate(-50%,-50%) scale(.3); pointer-events:none; z-index:32; animation:impactWave .92s ease-out forwards; box-shadow:0 0 0 3px rgba(245,158,11,.5),0 0 16px rgba(255,255,255,.8); }
     @keyframes impactWave { to{transform:translate(-50%,-50%) scale(4.2);opacity:0} }
     .impact-star { position:absolute; left:50%; top:50%; z-index:34; pointer-events:none; font-size:13px; line-height:1; animation:impactStarFly .62s cubic-bezier(.16,1,.3,1) forwards; }
     @keyframes impactStarFly { 0%{transform:translate(-50%,-50%) scale(.25) rotate(0);opacity:1} 100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(140deg);opacity:0} }
@@ -468,6 +468,16 @@
     .bomb-result-card { width:min(100%,390px); border:4px solid #fbbf24; border-radius:1.8rem; background:linear-gradient(145deg,#fffdf5,#fff0c7); padding:1.5rem 1.25rem; text-align:center; box-shadow:0 12px 0 rgba(120,75,20,.28),0 24px 60px rgba(0,0,0,.28); animation:bombResultPop .35s cubic-bezier(.2,.8,.25,1) both; }
     @keyframes bombResultPop { from{opacity:0;transform:translateY(18px) scale(.82)} to{opacity:1;transform:translateY(0) scale(1)} }
 
+
+    .bomb-fallen-stage { position:relative; width:148px; height:104px; margin:.1rem auto .7rem; display:flex; align-items:center; justify-content:center; border-radius:1.25rem; background:radial-gradient(ellipse at center,#fff7d6 0%,#ffe6a3 68%,rgba(255,230,163,0) 100%); }
+    .bomb-fallen-character { width:92px; height:92px; transform:rotate(78deg) translateY(7px); transform-origin:center; filter:drop-shadow(0 7px 3px rgba(74,48,24,.24)); animation:bombFallenDrop .62s cubic-bezier(.2,.8,.25,1) both; }
+    .bomb-fallen-character .animal-3d-wrap,.bomb-fallen-character .animal-3d-model { width:100%; height:100%; }
+    .bomb-fallen-dizzy { position:absolute; top:4px; right:9px; font-size:1.1rem; animation:bombDizzy .9s ease-in-out infinite alternate; }
+    .bomb-result-auto-close { margin-top:.55rem; font-size:.72rem; font-weight:700; color:#9a6b32; }
+    @keyframes bombFallenDrop { 0%{opacity:0;transform:translateY(-22px) rotate(0) scale(.8)} 65%{opacity:1;transform:translateY(5px) rotate(92deg) scale(1.08)} 100%{opacity:1;transform:translateY(7px) rotate(78deg) scale(1)} }
+    @keyframes bombDizzy { from{transform:translateY(2px) rotate(-12deg)} to{transform:translateY(-5px) rotate(14deg)} }
+    @media(max-width:480px){ .bomb-result-card{padding:1.1rem .9rem}.bomb-fallen-stage{height:88px;width:132px}.bomb-fallen-character{width:78px;height:78px} }
+
     /* Custom scrollbar for drawers/modals */
     ::-webkit-scrollbar {
       width: 8px;
@@ -509,7 +519,15 @@
       82%{transform:translateY(2px) scale(1.04,.96) rotate(1deg)}
       100%{transform:translateY(0) scale(1) rotate(0)}
     }
-    .move-impact-pop { animation:moveImpactPop .58s cubic-bezier(.18,.8,.24,1) both !important; }
+    .move-impact-pop { animation:animalMoveImpact .98s cubic-bezier(.16,.82,.22,1) both !important; z-index:12; }
+    @keyframes animalMoveImpact {
+      0% { transform:translateY(-30px) scale(.82,.9) rotate(-7deg); filter:drop-shadow(0 0 0 rgba(245,158,11,0)); }
+      34% { transform:translateY(3px) scale(1.18,.78) rotate(4deg); filter:drop-shadow(0 9px 7px rgba(120,65,20,.35)); }
+      52% { transform:translateY(-13px) scale(.94,1.1) rotate(-3deg); }
+      70% { transform:translateY(2px) scale(1.08,.92) rotate(2deg); }
+      86% { transform:translateY(-3px) scale(.99,1.02) rotate(-1deg); }
+      100% { transform:translateY(0) scale(1) rotate(0); filter:drop-shadow(0 4px 3px rgba(48,31,18,.28)); }
+    }
     @keyframes nearbyToyNudge {
       0%,100% { transform: translateX(0) rotate(0); }
       25% { transform: translateX(-2px) rotate(-3deg); }
@@ -593,8 +611,7 @@
     <!-- Action Controls -->
     <div class="flex flex-wrap items-center gap-2">
       <button id="btn-sound-toggle" class="toy-btn bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 shadow-[0_3px_0_#FCD34D] p-2 sm:px-3 sm:py-2 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-1 cursor-pointer" title="音效開關">
-        <span id="sound-icon">🔊</span>
-        <span class="hidden md:inline" id="sound-label">音效開</span>
+        <span id="sound-label">音效開</span>
       </button>
     </div>
   </header>
@@ -1126,6 +1143,8 @@
       ? 'setup'
       : (gameState.players[activeView === 'p1' ? 1 : 2].joined ? 'pad' : 'setup');
 
+    let lastBombResultEventId = gameState.bombResultEvent?.id || null;
+
     function applyIncomingState(incoming, rebroadcast = true) {
       if (!incoming || !Array.isArray(incoming.board)) return;
       const norm = normalizeState(incoming);
@@ -1137,6 +1156,11 @@
         } catch (e) {}
         if (rebroadcast) broadcastPeerState(gameState);
         renderAll();
+        const bombEvent = gameState.bombResultEvent;
+        if (bombEvent && bombEvent.id && bombEvent.id !== lastBombResultEventId) {
+          lastBombResultEventId = bombEvent.id;
+          showBombResultModal(bombEvent.message || '炸彈事件！', bombEvent.victim || null);
+        }
         syncWinModalWithState();
         maybeTriggerAIMove();
       }
@@ -1904,57 +1928,55 @@
     function triggerBoardImpactEffect(r, c, playerNum) {
       const targetCell = document.querySelector(`.board-cell[data-r="${r}"][data-c="${c}"]`);
       if (!targetCell) return;
-      // 只讓這次落子的格子「蹦！」一下，不晃動整張棋盤或整個頁面。
-      // 棋格本身保持穩定，只讓新落下的動物做彈跳。
-      const newAnimal = targetCell.querySelector('.animal-piece .animal-3d-model');
+
+      // 僅對本次剛落下的動物播放一次動畫；游標移動或畫面重繪不會重播舊棋子動畫。
+      const newAnimal = targetCell.querySelector('.animal-piece');
       if (newAnimal) {
         newAnimal.classList.remove('move-impact-pop');
         void newAnimal.offsetWidth;
         newAnimal.classList.add('move-impact-pop');
-        setTimeout(() => newAnimal.classList.remove('move-impact-pop'), 620);
+        setTimeout(() => newAnimal.classList.remove('move-impact-pop'), 1020);
       }
 
-      // 不碰觸周圍舊棋子：只有本次新落下的動物會蹦跳。
-
-      // 落點必定出現「碰！」、擴散衝擊波與星星粒子
+      // 每次有效落子都在該格顯示清楚的「繃！」與衝擊效果。
       const pongEl = document.createElement('span');
       pongEl.className = 'pong-feedback-badge';
-      pongEl.textContent = '碰！';
+      pongEl.textContent = '繃！';
       targetCell.appendChild(pongEl);
-      setTimeout(() => pongEl.remove(), 700);
+      setTimeout(() => pongEl.remove(), 1000);
 
       const wave = document.createElement('span');
       wave.className = 'impact-shockwave';
       targetCell.appendChild(wave);
-      setTimeout(() => wave.remove(), 620);
+      setTimeout(() => wave.remove(), 950);
 
-      const burstEmojis = playerNum === 1 ? ['✦','★','●','✧','✦'] : ['✦','◆','●','✧','★'];
       const burstColors = playerNum === 1
         ? ['#FB7185','#FBBF24','#F97316','#FDE047','#FFFFFF']
         : ['#38BDF8','#34D399','#FBBF24','#A78BFA','#FFFFFF'];
-      const count = 18;
+      const burstEmojis = ['✦','★','◆','✧','✦','●'];
+      const count = 24;
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count;
-        const dist = 25 + (i % 3) * 11;
+        const dist = 30 + (i % 4) * 13;
         const dot = document.createElement('span');
         dot.className = 'mini-burst-dot';
         dot.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
         dot.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`);
         dot.style.backgroundColor = burstColors[i % burstColors.length];
-        dot.style.width = `${6 + (i % 3) * 2}px`;
+        dot.style.width = `${7 + (i % 3) * 2}px`;
         dot.style.height = dot.style.width;
         targetCell.appendChild(dot);
-        setTimeout(() => dot.remove(), 520);
+        setTimeout(() => dot.remove(), 920);
 
         if (i % 3 === 0) {
           const star = document.createElement('span');
           star.className = 'impact-star';
           star.textContent = burstEmojis[(i / 3) % burstEmojis.length];
           star.style.color = burstColors[i % burstColors.length];
-          star.style.setProperty('--dx', `${Math.round(Math.cos(angle + .18) * (dist + 12))}px`);
-          star.style.setProperty('--dy', `${Math.round(Math.sin(angle + .18) * (dist + 12))}px`);
+          star.style.setProperty('--dx', `${Math.round(Math.cos(angle + .18) * (dist + 15))}px`);
+          star.style.setProperty('--dy', `${Math.round(Math.sin(angle + .18) * (dist + 15))}px`);
           targetCell.appendChild(star);
-          setTimeout(() => star.remove(), 680);
+          setTimeout(() => star.remove(), 980);
         }
       }
     }
@@ -2005,21 +2027,36 @@
       }
     }
 
-    function showBombResultModal(message) {
+    function showBombResultModal(message, victim = null) {
       const old = document.getElementById('bomb-result-overlay');
       if (old) old.remove();
       const overlay = document.createElement('div');
       overlay.id = 'bomb-result-overlay';
       overlay.className = 'bomb-result-overlay';
+
+      let fallenAnimalHTML = '';
+      if (victim && (victim.player === 1 || victim.player === 2)) {
+        const victimPlayer = gameState.players[victim.player];
+        const victimAnimal = getAnimalById(victimPlayer?.animalId || 'deer');
+        fallenAnimalHTML = `
+          <div class="bomb-fallen-stage" aria-label="${escapeAttr(victimPlayer?.nickname || '玩家')}的動物棋子倒下了">
+            <div class="bomb-fallen-character">${renderAnimalSVG(victimAnimal.id, victim.player, false)}</div>
+            <span class="bomb-fallen-dizzy">★　💫</span>
+          </div>`;
+      }
+
       overlay.innerHTML = `
         <div class="bomb-result-card" role="dialog" aria-modal="true" aria-labelledby="bomb-result-title">
-          <div style="font-size:3.2rem;line-height:1;margin-bottom:.55rem">💥</div>
-          <h2 id="bomb-result-title" style="font-size:1.35rem;font-weight:1000;color:#7c2d12;margin-bottom:.55rem">炸彈事件！</h2>
+          <div style="font-size:3.2rem;line-height:1;margin-bottom:.35rem">💥</div>
+          <h2 id="bomb-result-title" style="font-size:1.35rem;font-weight:1000;color:#7c2d12;margin-bottom:.45rem">炸彈事件！</h2>
+          ${fallenAnimalHTML}
           <p style="font-size:1.05rem;font-weight:800;color:#4b3524;line-height:1.55">${escapeHTML(message)}</p>
-          <button id="btn-close-bomb-result" type="button" class="toy-btn" style="margin-top:1.1rem;padding:.7rem 2rem;border-radius:999px;background:#f59e0b;color:#fff;font-weight:900;box-shadow:0 4px 0 #b45309">知道了</button>
+          <p class="bomb-result-auto-close">畫面將於 3 秒後自動關閉</p>
         </div>`;
       document.body.appendChild(overlay);
-      document.getElementById('btn-close-bomb-result').addEventListener('click', () => overlay.remove());
+      window.setTimeout(() => {
+        if (overlay.isConnected) overlay.remove();
+      }, 3000);
     }
 
     function triggerPhoneVibrate(pattern = [70, 40, 90]) {
@@ -2136,7 +2173,7 @@
         if (victim) nextState.board[victim.r][victim.c] = null;
         nextState.currentTurn = activePlayerNum === 1 ? 2 : 1;
 
-        SoundFX.blocked();
+        SoundFX.place();
         triggerBombExplosionEffect(r, c, victim);
         triggerPhoneVibrate([160, 70, 180, 70, 260]);
         const victimName = victim
@@ -2145,13 +2182,22 @@
         const bombMessage = victim
           ? `${victimName}，您的棋子已被炸毀。`
           : '炸彈爆炸了！目前沒有其他棋子可以被炸毀。';
+        const bombEventId = `bomb-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
+        nextState.bombResultEvent = {
+          id: bombEventId,
+          message: bombMessage,
+          victim: victim ? { player: victim.player, r: victim.r, c: victim.c } : null
+        };
 
         // 爆炸與煙霧完整播放約兩秒，再更新棋盤並顯示正式訊息窗。
         setTimeout(() => {
+          lastBombResultEventId = bombEventId;
           savePersistedState(nextState);
           renderAll();
+          // 炸彈格上的新棋子也遵守統一落子規則：播一次「繃！」動畫與落子音效。
+          triggerBoardImpactEffect(r, c, activePlayerNum);
           bombResolving = false;
-          showBombResultModal(bombMessage);
+          showBombResultModal(bombMessage, victim);
           maybeTriggerAIMove();
         }, 2000);
         return;
@@ -2187,6 +2233,7 @@
         nextState.winningLine = winLine;
         nextState.players[activePlayerNum].score += 1;
         savePersistedState(nextState);
+        SoundFX.place();
         SoundFX.win();
         triggerPhoneVibrate([120, 60, 120, 60, 180]);
         launchConfetti();
@@ -2203,6 +2250,7 @@
         nextState.rematchDecision = 'countdown';
         nextState.endCountdownDeadline = Date.now() + 10000;
         savePersistedState(nextState);
+        SoundFX.place();
         SoundFX.hint();
         showToast('棋盤滿啦！10 秒後將開新局等待雙方加入！', 'info');
         renderAll();
@@ -2573,7 +2621,7 @@
             const animalObj = getAnimalById(playerObj.animalId);
             const exprClass = getStoneExpressionClass(r, c);
             stoneContent = `
-              <div class="w-full h-full animal-piece idle-motion-${(r * 7 + c * 11 + pNum) % 6} ${isLast ? 'stone-entry' : 'stone-rest'} ${exprClass} flex items-end justify-center ${isWin ? 'win-stone' : ''}" style="--idle-delay:-${((r * 3 + c * 5 + pNum) % 9) * 0.43}s">
+              <div class="w-full h-full animal-piece idle-motion-${(r * 7 + c * 11 + pNum) % 6} stone-rest ${exprClass} flex items-end justify-center ${isWin ? 'win-stone' : ''}" style="--idle-delay:-${((r * 3 + c * 5 + pNum) % 9) * 0.43}s">
                 ${renderAnimalSVG(animalObj.id, pNum, true)}
               </div>
             `;
@@ -3130,6 +3178,9 @@
       if (musicButton) {
         musicButton.style.display = (activeView !== 'board' && controllerStep === 'setup') ? 'none' : 'flex';
       }
+      // 手機選角與方向控制頁不顯示喇叭開關，保留完整操作空間；大螢幕棋盤仍可控制音效。
+      const soundButton = document.getElementById('btn-sound-toggle');
+      if (soundButton) soundButton.style.display = activeView === 'board' ? 'flex' : 'none';
     }
 
     // 安全跳脫文字避免 XSS
@@ -3196,8 +3247,8 @@
     document.getElementById('btn-sound-toggle').addEventListener('click', () => {
       const next = !SoundFX.isEnabled();
       SoundFX.setEnabled(next);
-      document.getElementById('sound-icon').textContent = next ? '🔊' : '🔇';
-      document.getElementById('sound-label').textContent = next ? '音效開' : '音效靜音';
+      const soundLabel = document.getElementById('sound-label');
+      if (soundLabel) soundLabel.textContent = next ? '音效開' : '音效靜音';
       if (next) SoundFX.hint();
       showToast(next ? '童趣音效已開啟！' : '已切換為靜音模式', 'info');
     });
