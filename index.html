@@ -412,6 +412,62 @@
       #mobile-controller-panel #btn-commit-move { padding: .55rem .8rem !important; }
     }
 
+    /* 手機選角：五欄角色卡，選角、暱稱與完成鍵同頁呈現 */
+    @media (max-width: 640px) {
+      #mobile-setup-panel { max-width: 100% !important; padding: .8rem !important; border-radius: 1.35rem !important; }
+      #mobile-setup-panel h2 { font-size: 1.12rem !important; line-height: 1.25 !important; }
+      #mobile-setup-panel .setup-intro { font-size: .68rem !important; line-height: 1.25 !important; margin-bottom: .55rem !important; }
+      #mobile-setup-panel .setup-animal-grid { grid-template-columns: repeat(5,minmax(0,1fr)) !important; gap: .35rem !important; margin-bottom: .65rem !important; }
+      #mobile-setup-panel [data-pick-animal] { padding: .28rem .12rem !important; gap: .15rem !important; border-radius: .75rem !important; border-width: 2px !important; min-width: 0 !important; }
+      #mobile-setup-panel [data-pick-animal] > div { width: 2.75rem !important; height: 2.75rem !important; padding: .08rem !important; border-radius: .55rem !important; }
+      #mobile-setup-panel [data-pick-animal] > span:first-of-type { font-size: .62rem !important; line-height: 1.1 !important; white-space: nowrap; }
+      #mobile-setup-panel [data-pick-animal] > span:not(:first-of-type) { font-size: .48rem !important; padding: .08rem .2rem !important; }
+      #mobile-setup-panel .setup-nickname { margin-bottom: .65rem !important; }
+      #mobile-setup-panel .setup-nickname label { font-size: .75rem !important; margin-bottom: .2rem !important; }
+      #mobile-setup-panel #input-nickname { padding: .55rem .75rem !important; font-size: .9rem !important; border-radius: .8rem !important; }
+      #mobile-setup-panel .setup-name-chips { gap: .25rem !important; margin-top: .35rem !important; }
+      #mobile-setup-panel .setup-name-chips button { font-size: .58rem !important; padding: .22rem .42rem !important; }
+      #mobile-setup-panel #btn-enter-controller-pad { padding: .72rem .8rem !important; font-size: .95rem !important; border-radius: .9rem !important; }
+    }
+    @media (max-width: 390px) {
+      #mobile-setup-panel [data-pick-animal] > div { width: 2.35rem !important; height: 2.35rem !important; }
+      #mobile-setup-panel [data-pick-animal] > span:first-of-type { font-size: .56rem !important; }
+    }
+
+    /* 手機方向鍵與下棋鍵加大，善用可用寬度 */
+    @media (max-width: 640px) {
+      #mobile-controller-panel > div:nth-child(3) { padding: .8rem .75rem !important; gap: .5rem !important; }
+      #mobile-controller-panel > div:nth-child(3) > button { width: min(5.2rem,24vw) !important; height: 4rem !important; font-size: 1.45rem !important; }
+      #mobile-controller-panel > div:nth-child(3) > .grid { max-width: 100% !important; width: 100% !important; gap: .5rem !important; }
+      #mobile-controller-panel > div:nth-child(3) > .grid > button,
+      #mobile-controller-panel > div:nth-child(3) > .grid > div { height: 4rem !important; }
+      #mobile-controller-panel #btn-commit-move { min-height: 4.25rem !important; padding: .85rem 1rem !important; font-size: 1.18rem !important; }
+    }
+    @media (max-width: 640px) and (max-height: 740px) {
+      #mobile-controller-panel > div:nth-child(3) > button,
+      #mobile-controller-panel > div:nth-child(3) > .grid > button,
+      #mobile-controller-panel > div:nth-child(3) > .grid > div { height: 3.35rem !important; }
+      #mobile-controller-panel #btn-commit-move { min-height: 3.65rem !important; }
+    }
+
+    /* 炸彈事件加強：完整約兩秒的爆炸、受驚、煙霧演出 */
+    .bomb-blast { font-size:clamp(38px,7vw,64px) !important; animation:bombText 1.85s ease-out forwards !important; }
+    @keyframes bombText {
+      0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}
+      18%{opacity:1;transform:translate(-50%,-65%) scale(1.45)}
+      62%{opacity:1;transform:translate(-50%,-85%) scale(1.15)}
+      100%{opacity:0;transform:translate(-50%,-125%) scale(.85)}
+    }
+    .bomb-particle { width:11px !important; height:11px !important; animation:bombParticle 1.75s cubic-bezier(.12,.7,.2,1) forwards !important; }
+    @keyframes bombParticle { 0%{opacity:1;transform:translate(0,0) scale(1.25)} 75%{opacity:.9} 100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.15)} }
+    .animal-piece.bomb-victim-scare .animal-3d-model { animation:bombVictimScare 1.45s cubic-bezier(.2,.75,.25,1) forwards !important; }
+    .bomb-smoke-cloud { font-size:clamp(42px,7vw,64px) !important; animation:bombSmoke 1.25s ease-out forwards !important; }
+    @keyframes bombRing { 0%{opacity:1;width:15%;height:15%;} 100%{opacity:0;width:180%;height:180%;} }
+    @keyframes bombSmoke { 0%{opacity:0;transform:translate(-50%,-35%) scale(.45)} 25%{opacity:1;transform:translate(-50%,-50%) scale(1.2)} 100%{opacity:0;transform:translate(-50%,-95%) scale(1.8)} }
+    .bomb-result-overlay { position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center; padding:1.25rem; background:rgba(42,31,22,.58); backdrop-filter:blur(5px); }
+    .bomb-result-card { width:min(100%,390px); border:4px solid #fbbf24; border-radius:1.8rem; background:linear-gradient(145deg,#fffdf5,#fff0c7); padding:1.5rem 1.25rem; text-align:center; box-shadow:0 12px 0 rgba(120,75,20,.28),0 24px 60px rgba(0,0,0,.28); animation:bombResultPop .35s cubic-bezier(.2,.8,.25,1) both; }
+    @keyframes bombResultPop { from{opacity:0;transform:translateY(18px) scale(.82)} to{opacity:1;transform:translateY(0) scale(1)} }
+
     /* Custom scrollbar for drawers/modals */
     ::-webkit-scrollbar {
       width: 8px;
@@ -1910,32 +1966,60 @@
         burst.className = 'bomb-blast';
         burst.textContent = '轟！';
         cell.appendChild(burst);
-        setTimeout(() => burst.remove(), 900);
+        setTimeout(() => burst.remove(), 1950);
       }
       if (victim) {
         const victimCell = document.querySelector(`.board-cell[data-r="${victim.r}"][data-c="${victim.c}"]`);
         const victimAnimal = victimCell && victimCell.querySelector('.animal-piece');
         if (victimAnimal) {
           victimAnimal.classList.add('bomb-victim-scare');
-          // 先讓動物受驚跳起，再以煙霧收尾
+          // 先驚嚇、再大幅跳起，最後煙霧散開；棋盤在動畫結束前不重繪。
           setTimeout(() => {
             const puff = document.createElement('span');
             puff.className = 'bomb-smoke-cloud';
             puff.textContent = '💨';
             victimCell.appendChild(puff);
-            setTimeout(() => puff.remove(), 950);
-          }, 620);
+            setTimeout(() => puff.remove(), 1300);
+          }, 980);
         }
       }
-      for (let i = 0; i < 22; i++) {
+      // 大範圍雙層粒子，讓爆炸在棋格上更清楚、持續接近兩秒。
+      for (let i = 0; i < 34; i++) {
         const dot = document.createElement('span');
         dot.className = 'bomb-particle';
-        const angle = Math.PI * 2 * i / 22;
-        const dist = 35 + (i % 4) * 12;
+        const angle = Math.PI * 2 * i / 34;
+        const dist = 48 + (i % 5) * 17;
         dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
         dot.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-        if (cell) { cell.appendChild(dot); setTimeout(() => dot.remove(), 760); }
+        dot.style.background = ['#fb923c','#facc15','#ef4444','#fff7ed'][i % 4];
+        dot.style.width = `${9 + (i % 4) * 3}px`;
+        dot.style.height = dot.style.width;
+        if (cell) { cell.appendChild(dot); setTimeout(() => dot.remove(), 1850); }
       }
+      if (cell) {
+        const flash = document.createElement('span');
+        flash.className = 'bomb-flash-ring';
+        flash.style.cssText = 'position:absolute;z-index:54;left:50%;top:50%;width:20%;height:20%;border:5px solid #f97316;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 22px #facc15;animation:bombRing 1.8s ease-out forwards;pointer-events:none;';
+        cell.appendChild(flash);
+        setTimeout(() => flash.remove(), 1850);
+      }
+    }
+
+    function showBombResultModal(message) {
+      const old = document.getElementById('bomb-result-overlay');
+      if (old) old.remove();
+      const overlay = document.createElement('div');
+      overlay.id = 'bomb-result-overlay';
+      overlay.className = 'bomb-result-overlay';
+      overlay.innerHTML = `
+        <div class="bomb-result-card" role="dialog" aria-modal="true" aria-labelledby="bomb-result-title">
+          <div style="font-size:3.2rem;line-height:1;margin-bottom:.55rem">💥</div>
+          <h2 id="bomb-result-title" style="font-size:1.35rem;font-weight:1000;color:#7c2d12;margin-bottom:.55rem">炸彈事件！</h2>
+          <p style="font-size:1.05rem;font-weight:800;color:#4b3524;line-height:1.55">${escapeHTML(message)}</p>
+          <button id="btn-close-bomb-result" type="button" class="toy-btn" style="margin-top:1.1rem;padding:.7rem 2rem;border-radius:999px;background:#f59e0b;color:#fff;font-weight:900;box-shadow:0 4px 0 #b45309">知道了</button>
+        </div>`;
+      document.body.appendChild(overlay);
+      document.getElementById('btn-close-bomb-result').addEventListener('click', () => overlay.remove());
     }
 
     function triggerPhoneVibrate(pattern = [70, 40, 90]) {
@@ -2028,35 +2112,48 @@
         return;
       }
 
-      // 踩中炸彈：從雙方棋盤上所有現存棋子中隨機抽一顆，先演出受驚跳躍再化成煙霧。
+      // 踩中炸彈：踩中的玩家仍在該格落子；另外從其他位置的既有棋子隨機炸毀一顆。
       if (gameState.bomb && gameState.bomb.r === r && gameState.bomb.c === c) {
         bombResolving = true;
         const nextState = JSON.parse(JSON.stringify(gameState));
-        const allStones = [];
+        const allOtherStones = [];
         for (let rr = 0; rr < nextState.boardSize; rr++) {
           for (let cc = 0; cc < nextState.boardSize; cc++) {
+            if (rr === r && cc === c) continue;
             const owner = nextState.board[rr][cc];
-            if (owner === 1 || owner === 2) allStones.push({ r: rr, c: cc, player: owner });
+            if (owner === 1 || owner === 2) allOtherStones.push({ r: rr, c: cc, player: owner });
           }
         }
-        const victim = allStones.length ? allStones[Math.floor(Math.random() * allStones.length)] : null;
+        const victim = allOtherStones.length
+          ? allOtherStones[Math.floor(Math.random() * allOtherStones.length)]
+          : null;
+
+        // 踩中炸彈的這一步仍然有效，玩家自己的動物留在炸彈格上。
+        nextState.board[r][c] = activePlayerNum;
+        nextState.lastMove = { r, c, player: activePlayerNum };
         nextState.bomb = null;
         nextState.movesSinceBomb = 0;
         if (victim) nextState.board[victim.r][victim.c] = null;
-        nextState.lastMove = null;
         nextState.currentTurn = activePlayerNum === 1 ? 2 : 1;
+
         SoundFX.blocked();
         triggerBombExplosionEffect(r, c, victim);
-        triggerPhoneVibrate([120, 50, 120, 50, 220]);
-        const victimName = victim ? (nextState.players[victim.player]?.nickname || `玩家${victim.player}`) : '';
-        showToast(victim ? `轟！炸彈隨機炸中了${victimName}的一隻動物！` : '轟！炸彈爆炸了！', 'warn');
-        // 等受驚、跳起與煙霧動畫演完再更新棋盤，避免動物直接消失。
+        triggerPhoneVibrate([160, 70, 180, 70, 260]);
+        const victimName = victim
+          ? (gameState.players[victim.player]?.nickname || `玩家${victim.player}`)
+          : '';
+        const bombMessage = victim
+          ? `${victimName}，您的棋子已被炸毀。`
+          : '炸彈爆炸了！目前沒有其他棋子可以被炸毀。';
+
+        // 爆炸與煙霧完整播放約兩秒，再更新棋盤並顯示正式訊息窗。
         setTimeout(() => {
           savePersistedState(nextState);
           renderAll();
           bombResolving = false;
+          showBombResultModal(bombMessage);
           maybeTriggerAIMove();
-        }, victim ? 900 : 250);
+        }, 2000);
         return;
       }
 
@@ -2671,7 +2768,7 @@
         `).join('');
 
         root.innerHTML = `
-          <div class="max-w-xl w-full mx-auto bg-white/95 rounded-[2rem] p-5 sm:p-6 border-4 border-[#EFE5D2] shadow-[0_8px_0_#E6DCC8]">
+          <div id="mobile-setup-panel" class="max-w-xl w-full mx-auto bg-white/95 rounded-[2rem] p-5 sm:p-6 border-4 border-[#EFE5D2] shadow-[0_8px_0_#E6DCC8]">
             <div class="flex items-center justify-between gap-2 mb-4">
               <span class="text-xs font-black px-3 py-1 rounded-full border ${accentBadge}">
                 ✓ 已連線 • 玩家 ${playerNum}
@@ -2681,7 +2778,7 @@
             <h2 class="font-kid text-2xl font-bold text-[#2D2A32] text-center">
               已連線！現在選動物頭像與暱稱
             </h2>
-            <p class="text-xs sm:text-sm text-[#6E6778] text-center mt-1 mb-4">
+            <p class="setup-intro text-xs sm:text-sm text-[#6E6778] text-center mt-1 mb-4">
               ${gameState.aiMode
                 ? `已加入 AI 對戰（程度 ${gameState.aiStrength || 55}%），完成頭像與暱稱後立即開局！`
                 : (oppPlayer.joined
@@ -2690,12 +2787,12 @@
             </p>
 
             <!-- 3D 動物公仔角色選擇 -->
-            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mb-5">
+            <div class="setup-animal-grid grid grid-cols-3 gap-2.5 sm:gap-3 mb-5">
               ${animalCardsHTML}
             </div>
 
             <!-- 自訂暱稱區 -->
-            <div class="mb-5">
+            <div class="setup-nickname mb-5">
               <label for="input-nickname" class="block text-sm font-bold text-[#2D2A32] mb-1.5">
                 ✏️ 輸入你的暱稱
               </label>
@@ -2707,7 +2804,7 @@
                 placeholder="例如：布丁熊小高手"
                 class="w-full px-4 py-3 rounded-2xl border-2 border-amber-300 bg-[#FFFDF7] text-base font-bold text-[#2D2A32] focus:outline-none focus:border-amber-500"
               />
-              <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <div class="setup-name-chips flex flex-wrap gap-1.5 mt-2.5">
                 ${presetChipsHTML}
               </div>
             </div>
@@ -3028,6 +3125,10 @@
         renderBoardView(root);
       } else {
         renderControllerView(root, activeView);
+      }
+      const musicButton = document.getElementById('btn-music-toggle');
+      if (musicButton) {
+        musicButton.style.display = (activeView !== 'board' && controllerStep === 'setup') ? 'none' : 'flex';
       }
     }
 
