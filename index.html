@@ -417,14 +417,30 @@
       #mobile-controller-panel #btn-commit-move { padding: .55rem .8rem !important; }
     }
 
-    /* 手機選角：五欄角色卡，選角、暱稱與完成鍵同頁呈現 */
+    #minimal-game-layout { min-height: 0; }
+    .game-side-avatar { width: clamp(76px, 15vw, 210px); height: clamp(76px, 15vw, 210px); flex: 0 0 auto; border-radius: 2rem; padding: .35rem; display:flex; align-items:center; justify-content:center; overflow:visible; }
+    .game-side-p1 { background:#FFE4E6; border:4px solid #FB7185; }
+    .game-side-p2 { background:#E0F2FE; border:4px solid #38BDF8; }
+    @media (max-width: 640px) {
+      #minimal-game-layout { gap:.35rem; align-items:center; }
+      .game-side-avatar { width: clamp(42px, 12vw, 76px); height: clamp(42px, 12vw, 76px); border-radius:1rem; border-width:2px; padding:.15rem; }
+      #gomoku-board-frame { max-width: 100% !important; padding:.25rem !important; border-width:2px !important; border-radius:.8rem !important; }
+      .board-cell { border-radius:.22rem !important; }
+    }
+    /* 極簡遊戲介面：保留圖像、棋盤與必要操作 */
+    header { display:none !important; }
+    #mobile-setup-panel .setup-animal-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    #mobile-setup-panel [data-pick-animal] { min-height: 112px; justify-content:center; }
+    #mobile-setup-panel [data-pick-animal] > div { width: min(25vw, 112px) !important; height: min(25vw, 112px) !important; }
+    #mobile-setup-panel #btn-enter-controller-pad { max-width: 150px; margin: 0 auto; display:flex; justify-content:center; }
+    /* 手機選角：圖片優先 */
     @media (max-width: 640px) {
       #mobile-setup-panel { max-width: 100% !important; padding: .8rem !important; border-radius: 1.35rem !important; }
       #mobile-setup-panel h2 { font-size: 1.12rem !important; line-height: 1.25 !important; }
       #mobile-setup-panel .setup-intro { font-size: .68rem !important; line-height: 1.25 !important; margin-bottom: .55rem !important; }
-      #mobile-setup-panel .setup-animal-grid { grid-template-columns: repeat(5,minmax(0,1fr)) !important; gap: .35rem !important; margin-bottom: .65rem !important; }
+      #mobile-setup-panel .setup-animal-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: .35rem !important; margin-bottom: .65rem !important; }
       #mobile-setup-panel [data-pick-animal] { padding: .28rem .12rem !important; gap: .15rem !important; border-radius: .75rem !important; border-width: 2px !important; min-width: 0 !important; }
-      #mobile-setup-panel [data-pick-animal] > div { width: 2.75rem !important; height: 2.75rem !important; padding: .08rem !important; border-radius: .55rem !important; }
+      #mobile-setup-panel [data-pick-animal] > div { width: min(25vw, 112px) !important; height: min(25vw, 112px) !important; padding: .08rem !important; border-radius: .55rem !important; }
       #mobile-setup-panel [data-pick-animal] > span:first-of-type { font-size: .62rem !important; line-height: 1.1 !important; white-space: nowrap; }
       #mobile-setup-panel [data-pick-animal] > span:not(:first-of-type) { font-size: .48rem !important; padding: .08rem .2rem !important; }
       #mobile-setup-panel .setup-nickname { margin-bottom: .65rem !important; }
@@ -435,7 +451,7 @@
       #mobile-setup-panel #btn-enter-controller-pad { padding: .72rem .8rem !important; font-size: .95rem !important; border-radius: .9rem !important; }
     }
     @media (max-width: 390px) {
-      #mobile-setup-panel [data-pick-animal] > div { width: 2.35rem !important; height: 2.35rem !important; }
+      #mobile-setup-panel [data-pick-animal] > div { width: min(25vw, 100px) !important; height: min(25vw, 100px) !important; }
       #mobile-setup-panel [data-pick-animal] > span:first-of-type { font-size: .56rem !important; }
     }
 
@@ -633,54 +649,30 @@
         ✕
       </button>
 
-      <div class="text-center mb-4">
-        <span class="inline-block bg-amber-100 text-amber-800 font-bold text-xs px-3 py-1 rounded-full mb-1.5">
-          雙手機聯網配對
-        </span>
-        <h2 class="font-kid text-2xl font-bold text-[#2D2A32]">用手機掃碼當搖控器！</h2>
-        <p class="text-xs sm:text-sm text-[#6E6778] mt-1">
-          掃描下方 QR 碼即可用手機選動物頭像、自訂暱稱，並用方向鍵與「起手無回！下棋」連線對戰！
-        </p>
-      </div>
+      <div class="h-3"></div>
 
       <!-- Role Tabs inside QR Modal -->
       <div class="grid grid-cols-2 gap-2.5 mb-4">
-        <button id="qr-tab-p1" class="toy-btn py-2.5 px-3 rounded-2xl font-bold text-sm border-2 bg-rose-500 text-white border-rose-600 shadow-[0_3px_0_#BE123C] cursor-pointer">
-          🐾 玩家 1 手機（先手）
+        <button id="qr-tab-p1" aria-label="玩家一" class="toy-btn py-2.5 px-3 rounded-2xl font-bold text-sm border-2 bg-rose-500 text-white border-rose-600 shadow-[0_3px_0_#BE123C] cursor-pointer">
+          🐾
         </button>
-        <button id="qr-tab-p2" class="toy-btn py-2.5 px-3 rounded-2xl font-bold text-sm border-2 bg-white text-sky-800 border-sky-300 shadow-[0_3px_0_#BAE6FD] cursor-pointer">
-          🌟 玩家 2 手機（後手）
+        <button id="qr-tab-p2" aria-label="玩家二" class="toy-btn py-2.5 px-3 rounded-2xl font-bold text-sm border-2 bg-white text-sky-800 border-sky-300 shadow-[0_3px_0_#BAE6FD] cursor-pointer">
+          🌟
         </button>
       </div>
 
       <!-- QR Code Display Box -->
       <div class="bg-white border-2 border-[#EFE5D2] rounded-3xl p-4 flex flex-col items-center">
         <div id="qr-svg-container" class="p-3 bg-white rounded-2xl border-2 border-dashed border-amber-300 flex items-center justify-center min-h-[208px]"></div>
-        <div class="mt-3 text-center">
-          <div class="text-xs text-[#6E6778]">房間號碼</div>
-          <div id="qr-room-display" class="font-kid text-2xl font-bold tracking-[0.25em] text-amber-600">----</div>
-        </div>
+        <div class="hidden"><div id="qr-room-display">----</div></div>
 
         <!-- Join URL & Copy -->
-        <div class="w-full mt-3 flex items-center gap-2 bg-[#FAF5EB] border border-[#E8DEC8] rounded-2xl p-2">
-          <input id="qr-join-url" type="text" readonly class="flex-1 bg-transparent text-xs text-[#575160] px-2 outline-none truncate" />
-          <button id="btn-copy-url" class="toy-btn bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-xs px-3 py-2 rounded-xl shrink-0 cursor-pointer">
-            複製連結
-          </button>
-        </div>
-
-        <p class="text-[11px] text-[#7A7484] mt-2.5 text-center leading-relaxed">
-          💡 <strong>同裝置／同瀏覽器測試小撇步：</strong>若直接在本機測試沒有掃碼，也可點下方「立即在本機開啟此搖控器」或上方「手機搖控器模式」直接體驗！
-        </p>
+        <div class="hidden"><input id="qr-join-url" type="text" readonly /><button id="btn-copy-url">複製</button></div>
       </div>
 
-      <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
-        <button id="btn-launch-sim-role" class="toy-btn flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-4 rounded-2xl shadow-[0_4px_0_#047857] text-sm cursor-pointer">
-          🎮 立即切換成此玩家搖控器
-        </button>
-        <button id="btn-open-new-tab-role" class="toy-btn bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 font-bold py-3 px-4 rounded-2xl text-sm cursor-pointer">
-          ↗ 新分頁開啟
-        </button>
+      <div class="mt-3 flex gap-2">
+        <button id="btn-launch-sim-role" aria-label="切換控制器" class="toy-btn flex-1 bg-emerald-500 text-white font-bold py-3 rounded-2xl text-2xl cursor-pointer">🎮</button>
+        <button id="btn-open-new-tab-role" aria-label="新分頁開啟" class="toy-btn bg-sky-100 text-sky-900 border-2 border-sky-300 font-bold py-3 px-5 rounded-2xl text-2xl cursor-pointer">↗</button>
       </div>
     </div>
   </div>
@@ -1216,9 +1208,7 @@
           nextState.soloConnectedAt = null;
         }
         savePersistedState(nextState);
-        if (announce) {
-          showToast(`玩家 ${pNum} 已連線！請選擇3D 動物角色與輸入暱稱`, 'success');
-        }
+
       } else if (!nextState.players[otherNum].connected && !nextState.aiMode && !nextState.soloConnectedAt) {
         nextState.soloConnectedAt = Date.now();
         savePersistedState(nextState);
@@ -1943,7 +1933,7 @@
         setTimeout(() => newAnimal.classList.remove('move-impact-pop'), 1020);
       }
 
-      // 每次有效落子都在該格顯示清楚的「繃！」與衝擊效果。
+      // 每次有效落子都在該格顯示一致的「碰！」與衝擊效果。
       const pongEl = document.createElement('span');
       pongEl.className = 'pong-feedback-badge';
       pongEl.textContent = '碰！';
@@ -1955,9 +1945,7 @@
       targetCell.appendChild(wave);
       setTimeout(() => wave.remove(), 950);
 
-      const burstColors = playerNum === 1
-        ? ['#FB7185','#FBBF24','#F97316','#FDE047','#FFFFFF']
-        : ['#38BDF8','#34D399','#FBBF24','#A78BFA','#FFFFFF'];
+      const burstColors = ['#FB7185','#38BDF8','#FBBF24','#34D399','#A78BFA','#FFFFFF'];
       const burstEmojis = ['✦','★','◆','✧','✦','●'];
       const count = 24;
       for (let i = 0; i < count; i++) {
@@ -2176,7 +2164,24 @@
         nextState.bomb = null;
         nextState.movesSinceBomb = 0;
         if (victim) nextState.board[victim.r][victim.c] = null;
-        nextState.currentTurn = activePlayerNum === 1 ? 2 : 1;
+        const bombWinLine = checkWinAt(nextState.board, r, c, activePlayerNum);
+        if (bombWinLine) {
+          const loserNum = activePlayerNum === 1 ? 2 : 1;
+          nextState.winner = activePlayerNum;
+          nextState.loser = loserNum;
+          nextState.rematchDecision = 'countdown';
+          nextState.endCountdownDeadline = Date.now() + 10000;
+          nextState.winningLine = bombWinLine;
+          nextState.players[activePlayerNum].score += 1;
+        } else if (checkBoardFull(nextState.board)) {
+          nextState.winner = 'draw';
+          nextState.loser = null;
+          nextState.rematchDecision = 'countdown';
+          nextState.endCountdownDeadline = Date.now() + 10000;
+          nextState.winningLine = [];
+        } else {
+          nextState.currentTurn = activePlayerNum === 1 ? 2 : 1;
+        }
 
         SoundFX.place();
         triggerBombExplosionEffect(r, c, victim);
@@ -2199,11 +2204,21 @@
           lastBombResultEventId = bombEventId;
           savePersistedState(nextState);
           renderAll();
-          // 炸彈格上的新棋子也遵守統一落子規則：播一次「繃！」動畫與落子音效。
           triggerBoardImpactEffect(r, c, activePlayerNum);
           bombResolving = false;
           showBombResultModal(bombMessage, victim);
-          maybeTriggerAIMove();
+          if (nextState.winner === activePlayerNum) {
+            SoundFX.win();
+            triggerPhoneVibrate([120, 60, 120, 60, 180]);
+            launchConfetti();
+            openWinModal(activePlayerNum, activePlayerNum === 1 ? 2 : 1);
+            startPostWinCountdown();
+          } else if (nextState.winner === 'draw') {
+            openWinModal(null, null);
+            startPostWinCountdown();
+          } else {
+            maybeTriggerAIMove();
+          }
         }, 2000);
         return;
       }
@@ -2271,7 +2286,7 @@
       SoundFX.place();
       renderAll();
       triggerBoardImpactEffect(r, c, activePlayerNum);
-      showToast(nextState.bomb && !gameState.bomb ? `碰！${gameState.players[activePlayerNum].nickname} 落子完成！💣 炸彈出現在棋盤上了！` : `碰！${gameState.players[activePlayerNum].nickname} 落子完成！`, nextState.bomb && !gameState.bomb ? 'warn' : 'success');
+
       maybeTriggerAIMove();
     }
 
@@ -2486,40 +2501,14 @@
 
       root.innerHTML = `
         <div class="flex-1 flex flex-col gap-3 relative">
-          <!-- 頂部提示條 -->
-          <div class="bg-white/95 rounded-3xl px-4 py-3 border-2 border-[#EFE5D2] shadow-[0_3px_0_#E6DCC8] flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-kid text-lg sm:text-xl font-bold text-[#2D2A32]">
-                左右雙邊連線：先 QR 連線 → 再決定動物頭像與暱稱 → 進入遊戲！
-              </h2>
-              <p id="lobby-countdown-tip" class="text-xs text-[#6E6778]">
-                ${countdown !== null
-                  ? `⏳ 已有一方連線，若 ${countdown} 秒內無第二位連線，將自動進入「與 AI 對戰」！`
-                  : '左邊螢幕為「玩家 1」、右邊螢幕為「玩家 2」，連線後再選擇頭像與輸入暱稱。'}
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold px-3 py-1 rounded-full ${p1.joined ? 'bg-emerald-100 text-emerald-700' : (p1.connected ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700')}">
-                左邊玩家 1：${p1.joined ? '已完成 ✓' : (p1.connected ? '已連線·待選頭像暱稱' : '待 QR 連線')}
-              </span>
-              <span class="text-xs font-bold px-3 py-1 rounded-full ${p2.joined ? 'bg-emerald-100 text-emerald-700' : (p2.connected ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-700')}">
-                右邊玩家 2：${p2.joined ? '已完成 ✓' : (p2.connected ? '已連線·待選頭像暱稱' : '待 QR 連線')}
-              </span>
-            </div>
-          </div>
+          <div class="hidden"><span id="lobby-countdown-tip"></span></div>
 
           <!-- 一人掃碼加入後，在螢幕中間顯示 30 秒倒計時 -->
           <div id="solo-countdown-overlay" class="${countdown !== null ? 'flex' : 'hidden'} fixed inset-0 z-40 pointer-events-none items-center justify-center p-4">
             <div class="bg-white/95 backdrop-blur-md border-4 border-amber-400 rounded-[2.2rem] px-7 py-5 shadow-2xl text-center max-w-sm w-full">
-              <div class="text-xs font-black uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full inline-block mb-1.5">
-                ⏳ 等待第二位玩家加入
-              </div>
               <div class="font-kid text-5xl sm:text-6xl font-black text-rose-600 leading-none my-1">
-                <span id="solo-countdown-sec">${countdown !== null ? countdown : 30}</span><span class="text-xl font-bold text-[#2D2A32] ml-1">秒</span>
+                <span id="solo-countdown-sec">${countdown !== null ? countdown : 30}</span>
               </div>
-              <p class="text-xs sm:text-sm font-bold text-[#4B4654] mt-1">
-                倒數結束若無第二位加入，將自動與 AI 對戰！
-              </p>
             </div>
           </div>
 
@@ -2529,30 +2518,18 @@
             <section class="bg-white/95 rounded-[2rem] p-5 border-4 ${
               p1.joined ? 'border-emerald-400 shadow-[0_6px_0_#10B981]' : 'border-rose-300 shadow-[0_6px_0_#FB7185]'
             } flex flex-col items-center justify-between text-center">
-              <div class="w-full flex items-center justify-between">
-                <span class="text-xs font-black px-3 py-1 rounded-full bg-rose-100 text-rose-700">
-                  ◀ 左邊螢幕 • 玩家 1
-                </span>
-                <span class="text-xs font-bold ${p1.joined ? 'text-emerald-600' : (p1.connected ? 'text-amber-600' : 'text-rose-600')}">
-                  ${p1.joined ? '● 已完成設定' : (p1.connected ? '◐ 已連線·請選頭像暱稱' : '○ 等待 QR 連線')}
-                </span>
-              </div>
+              <div class="h-2"></div>
 
               <div class="my-3 flex flex-col items-center">
-                <div class="w-20 h-20 rounded-3xl bg-rose-50 border-3 border-rose-200 p-1.5 shadow-inner mb-2">
+                <div class="w-60 h-60 rounded-[2.5rem] bg-rose-50 border-4 border-rose-200 p-3 shadow-inner mb-2">
                   ${p1.joined || p1.connected ? renderAnimalSVG(p1.animalId, 1, true) : `<div class="w-full h-full flex items-center justify-center text-3xl text-rose-300">?</div>`}
                 </div>
-                <div class="font-kid text-xl font-bold text-[#2D2A32]">${p1.joined ? escapeHTML(p1.nickname) : (p1.connected ? '已連線（尚未設定暱稱）' : '尚未連線')}</div>
-                <div class="text-xs text-[#6E6778] mt-0.5">
-                  ${p1.joined ? `頭像：<strong>${escapeHTML(getAnimalById(p1.animalId).name)}</strong>` : '步驟 1：先 QR 連線 → 步驟 2：選動物角色與暱稱'}
-                </div>
+
               </div>
 
               <div class="bg-[#FFFDF7] border-2 border-dashed border-rose-200 rounded-3xl p-3.5 w-full flex flex-col items-center">
                 <div id="lobby-qr-p1" class="bg-white p-2 rounded-2xl border border-rose-100 shadow-xs flex items-center justify-center min-h-[168px]"></div>
-                <p class="text-[11px] text-[#6E6778] mt-2">
-                  請使用手機掃描 QR 碼連線，連線後再選動物角色與暱稱
-                </p>
+
               </div>
             </section>
 
@@ -2560,38 +2537,26 @@
             <section class="bg-white/95 rounded-[2rem] p-5 border-4 ${
               p2.joined ? 'border-emerald-400 shadow-[0_6px_0_#10B981]' : 'border-sky-300 shadow-[0_6px_0_#38BDF8]'
             } flex flex-col items-center justify-between text-center">
-              <div class="w-full flex items-center justify-between">
-                <span class="text-xs font-black px-3 py-1 rounded-full bg-sky-100 text-sky-700">
-                  右邊螢幕 • 玩家 2 ▶
-                </span>
-                <span class="text-xs font-bold ${p2.joined ? 'text-emerald-600' : (p2.connected ? 'text-amber-600' : 'text-sky-600')}">
-                  ${p2.joined ? '● 已完成設定' : (p2.connected ? '◐ 已連線·請選頭像暱稱' : '○ 等待 QR 連線')}
-                </span>
-              </div>
+              <div class="h-2"></div>
 
               <div class="my-3 flex flex-col items-center">
-                <div class="w-20 h-20 rounded-3xl bg-sky-50 border-3 border-sky-200 p-1.5 shadow-inner mb-2">
+                <div class="w-60 h-60 rounded-[2.5rem] bg-sky-50 border-4 border-sky-200 p-3 shadow-inner mb-2">
                   ${p2.joined || p2.connected ? renderAnimalSVG(p2.animalId, 2, true) : `<div class="w-full h-full flex items-center justify-center text-3xl text-sky-300">?</div>`}
                 </div>
-                <div class="font-kid text-xl font-bold text-[#2D2A32]">${p2.joined ? escapeHTML(p2.nickname) : (p2.connected ? '已連線（尚未設定暱稱）' : '尚未連線')}</div>
-                <div class="text-xs text-[#6E6778] mt-0.5">
-                  ${p2.joined ? `頭像：<strong>${escapeHTML(getAnimalById(p2.animalId).name)}</strong>` : '步驟 1：先 QR 連線 → 步驟 2：選動物角色與暱稱'}
-                </div>
+
               </div>
 
               <div class="bg-[#FFFDF7] border-2 border-dashed border-sky-200 rounded-3xl p-3.5 w-full flex flex-col items-center">
                 <div id="lobby-qr-p2" class="bg-white p-2 rounded-2xl border border-sky-100 shadow-xs flex items-center justify-center min-h-[168px]"></div>
-                <p class="text-[11px] text-[#6E6778] mt-2">
-                  請使用手機掃描 QR 碼連線，連線後再選動物角色與暱稱
-                </p>
+
               </div>
             </section>
           </div>
         </div>
       `;
 
-      renderQRCodeInto(document.getElementById('lobby-qr-p1'), 'p1', 152);
-      renderQRCodeInto(document.getElementById('lobby-qr-p2'), 'p2', 152);
+      renderQRCodeInto(document.getElementById('lobby-qr-p1'), 'p1', 184);
+      renderQRCodeInto(document.getElementById('lobby-qr-p2'), 'p2', 184);
     }
 
     function renderBoardView(root) {
@@ -2642,6 +2607,7 @@
             ? `ring-2 ${gameState.lastMove.player === 1 ? 'ring-rose-400' : 'ring-sky-400'}`
             : '';
 
+          const stoneTint = Number(stone) === 1 ? 'bg-rose-200/90' : (Number(stone) === 2 ? 'bg-sky-200/90' : 'bg-[#FFF6E0]/95');
           const winCellHighlight = isWin
             ? 'bg-amber-200/95 ring-4 ring-amber-400 z-20 scale-[1.04]'
             : '';
@@ -2651,10 +2617,10 @@
               data-r="${r}"
               data-c="${c}"
               aria-label="第 ${r + 1} 列第 ${c + 1} 格"
-              class="board-cell aspect-square w-full ${stone ? 'p-0' : 'p-0.5'} rounded-xl sm:rounded-2xl bg-[#FFF6E0]/95 border ${isCursor ? 'border-2 border-white' : 'border-[#E5C68B]/80'} shadow-[inset_0_-2px_0_rgba(217,175,102,0.35)] flex items-center justify-center relative transition-all ${winCellHighlight} ${cursorRing} ${lastMoveDot}"
+              class="board-cell aspect-square w-full ${stone ? 'p-0' : 'p-0.5'} rounded-xl sm:rounded-2xl ${stoneTint} border ${isCursor ? 'border-2 border-white' : 'border-[#E5C68B]/80'} shadow-[inset_0_-2px_0_rgba(217,175,102,0.35)] flex items-center justify-center relative transition-all ${winCellHighlight} ${cursorRing} ${lastMoveDot}"
             >
-              ${isCursor ? `<span class="pointer-events-none absolute -top-2.5 -right-2.5 z-30 px-1.5 py-0.5 rounded-full text-[10px] font-black text-white ${gameState.currentTurn === 1 ? 'bg-rose-600' : 'bg-sky-600'} shadow">選中</span>` : ''}
-              ${isBomb ? `<span class="bomb-token absolute inset-0 z-30 flex items-center justify-center pointer-events-none" aria-label="炸彈"><span class="bomb-icon">💣</span><span class="bomb-label">小心炸彈！</span></span>` : ''}
+              ${isCursor ? `<span class="pointer-events-none absolute inset-0 z-10 rounded-xl border-4 ${gameState.currentTurn === 1 ? 'border-rose-500' : 'border-sky-500'}"></span>` : ''}
+              ${isBomb ? `<span class="bomb-token absolute inset-0 z-30 flex items-center justify-center pointer-events-none" aria-label="炸彈"><span class="bomb-icon">💣</span></span>` : ''}
               ${stoneContent}
             </div>
           `;
@@ -2666,80 +2632,19 @@
         : 10;
 
       root.innerHTML = `
-        <!-- 精簡上方狀態列，讓 9x9 棋盤最大化 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 mb-2.5">
-          <!-- 玩家 1 卡片 -->
-          <div class="lg:col-span-4 bg-white/95 rounded-2xl px-3 py-2 border-3 transition-all ${
-            p1Active
-              ? 'border-rose-400 shadow-[0_4px_0_#FB7185]'
-              : 'border-[#EFE5D2] shadow-[0_3px_0_#E6DCC8] opacity-90'
-          } flex items-center justify-between gap-3 min-w-0 overflow-visible">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-36 h-36 sm:w-[10.5rem] sm:h-[10.5rem] rounded-3xl bg-rose-50 border-4 border-rose-200 p-2 shrink-0 ${p1Active ? 'active-turn-avatar' : ''} shadow-md">
-                ${renderAnimalSVG(p1.animalId, 1, true)}
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">玩家 1</span>
-                  <span class="text-[11px] text-[#7D7688]">${p1.isAI ? '🤖 AI' : '📱 手機搖控'}</span>
-                </div>
-                <div class="font-kid text-base sm:text-lg font-bold text-[#2D2A32] truncate">${escapeHTML(p1.nickname)}</div>
-                <div class="text-xs text-amber-600 font-bold">⭐ 贏得 ${p1.score} 局</div>
+        <div id="minimal-game-layout" class="w-full flex-1 min-h-0 flex items-center justify-center gap-3 sm:gap-6">
+          <div class="game-side-avatar game-side-p1 ${p1Active ? 'active-turn-avatar' : ''}">
+            ${renderAnimalSVG(p1.animalId, 1, true)}
+          </div>
+          <div class="flex-1 min-w-0 flex items-center justify-center">
+            <div id="gomoku-board-frame" class="w-full max-w-[min(78vw,82vh,900px)] bg-[#F7DFA8] p-2 sm:p-3 rounded-[2rem] border-4 border-[#DFB972] shadow-[0_8px_0_#C99D4E]">
+              <div class="grid ${cellGapClass}" style="grid-template-columns: repeat(${size}, minmax(0, 1fr));">
+                ${cellsHTML}
               </div>
             </div>
           </div>
-
-          <!-- 中央回合與勝負 5 秒倒數提示 -->
-          <div class="lg:col-span-4 bg-gradient-to-b from-amber-50 to-white rounded-2xl px-3 py-2 border-3 border-amber-200 shadow-[0_4px_0_#FCD34D] flex flex-col justify-center items-center text-center">
-            ${gameState.winner ? `
-              <div class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">分出勝負</div>
-              <div class="font-kid text-lg sm:text-xl font-bold text-emerald-700">
-                ${gameState.winner === 'draw' ? '🤝 可愛平手局！' : `🏆 ${escapeHTML(gameState.players[gameState.winner].nickname)} 五連線獲勝！`}
-              </div>
-              <div class="text-xs font-black text-amber-800 mt-0.5">
-                ⏳ <span id="board-countdown-sec">${initCountdownSec}</span> 秒後進入 QR 掃碼畫面
-              </div>
-            ` : `
-              <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-full inline-block active-turn-avatar">${renderAnimalSVG(curPlayer.animalId, gameState.currentTurn, false)}</span>
-                <span class="font-kid text-base sm:text-lg font-bold text-[#2D2A32]">
-                  輪到 <span class="${gameState.currentTurn === 1 ? 'text-rose-600' : 'text-sky-600'}">${escapeHTML(curPlayer.nickname)}</span> 出招！
-                </span>
-              </div>
-              <p class="text-xs text-[#6E6778] mt-0.5 font-medium">
-                9×9 放大棋盤 • 手機上下左右移動並按「起手無回！下棋」
-              </p>
-            `}
-          </div>
-
-          <!-- 玩家 2 卡片 -->
-          <div class="lg:col-span-4 bg-white/95 rounded-2xl px-3 py-2 border-3 transition-all ${
-            p2Active
-              ? 'border-sky-400 shadow-[0_4px_0_#38BDF8]'
-              : 'border-[#EFE5D2] shadow-[0_3px_0_#E6DCC8] opacity-90'
-          } flex items-center justify-between gap-3 min-w-0 overflow-visible">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-36 h-36 sm:w-[10.5rem] sm:h-[10.5rem] rounded-3xl bg-sky-50 border-4 border-sky-200 p-2 shrink-0 ${p2Active ? 'active-turn-avatar' : ''} shadow-md">
-                ${renderAnimalSVG(p2.animalId, 2, true)}
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">玩家 2</span>
-                  <span class="text-[11px] text-[#7D7688]">${p2.isAI ? '🤖 AI' : '📱 手機搖控'}</span>
-                </div>
-                <div class="font-kid text-base sm:text-lg font-bold text-[#2D2A32] truncate">${escapeHTML(p2.nickname)}</div>
-                <div class="text-xs text-amber-600 font-bold">⭐ 贏得 ${p2.score} 局</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 9x9 棋盤最大化置中 -->
-        <div class="flex-1 min-h-0 w-full flex items-center justify-center">
-          <div id="gomoku-board-frame" class="w-full max-w-[min(94vw,76vh,780px)] bg-[#F7DFA8] p-2 sm:p-3 rounded-[2rem] border-4 border-[#DFB972] shadow-[0_8px_0_#C99D4E]">
-            <div class="grid ${cellGapClass}" style="grid-template-columns: repeat(${size}, minmax(0, 1fr));">
-              ${cellsHTML}
-            </div>
+          <div class="game-side-avatar game-side-p2 ${p2Active ? 'active-turn-avatar' : ''}">
+            ${renderAnimalSVG(p2.animalId, 2, true)}
           </div>
         </div>
       `;
@@ -2764,19 +2669,8 @@
       // 步驟 1：尚未連線時先完成連線
       if (!myPlayer.connected) {
         root.innerHTML = `
-          <div class="max-w-md w-full mx-auto bg-white/95 rounded-[2rem] p-6 border-4 border-[#EFE5D2] shadow-[0_8px_0_#E6DCC8] text-center">
-            <span class="inline-block text-xs font-black px-3 py-1 rounded-full border ${accentBadge} mb-3">
-              📱 QR 掃碼連線 • 玩家 ${playerNum}
-            </span>
-            <h2 class="font-kid text-2xl font-bold text-[#2D2A32]">
-              歡迎加入房間「${ROOM_CODE}」！
-            </h2>
-            <p class="text-xs sm:text-sm text-[#6E6778] mt-2 mb-5">
-              請先確認連線，連線成功後再選擇你的3D 動物角色與輸入暱稱！
-            </p>
-            <button id="btn-confirm-connect" class="toy-btn w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-kid text-lg font-bold shadow-[0_5px_0_#047857] cursor-pointer">
-              🔗 確認連線，下一步選動物角色與暱稱
-            </button>
+          <div class="w-full max-w-sm mx-auto flex items-center justify-center min-h-[65vh]">
+            <button id="btn-confirm-connect" aria-label="連線" class="toy-btn w-36 h-36 rounded-[2.5rem] bg-emerald-500 text-white text-6xl shadow-[0_8px_0_#047857] cursor-pointer">🔗</button>
           </div>
         `;
         document.getElementById('btn-confirm-connect').addEventListener('click', () => {
@@ -2805,68 +2699,23 @@
                     : 'bg-white border-[#ECE2CE] hover:border-amber-300'
               }"
             >
-              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-1" style="background:${animal.bg}">
+              <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl p-1" style="background:${animal.bg}">
                 ${renderAnimalSVG(animal.id, playerNum, false)}
               </div>
-              <span class="font-kid text-sm font-bold text-[#2D2A32]">${animal.name}</span>
-              ${takenByOpp ? `<span class="text-[10px] font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-full">對方已選</span>` : ''}
-              ${isSelected && !takenByOpp ? `<span class="text-[10px] font-black text-amber-900 bg-amber-300 px-2 py-0.5 rounded-full">✓ 已選擇</span>` : ''}
+              ${isSelected && !takenByOpp ? `<span class="absolute top-1 right-1 text-xl font-black text-white bg-emerald-500 rounded-full w-7 h-7 flex items-center justify-center shadow">✓</span>` : ''}
             </button>
           `;
         }).join('');
 
-        const presetChipsHTML = PRESET_NICKNAMES.map(name => `
-          <button type="button" data-preset-name="${name}" class="toy-btn text-xs font-bold px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer">
-            ${name}
-          </button>
-        `).join('');
-
         root.innerHTML = `
-          <div id="mobile-setup-panel" class="max-w-xl w-full mx-auto bg-white/95 rounded-[2rem] p-5 sm:p-6 border-4 border-[#EFE5D2] shadow-[0_8px_0_#E6DCC8]">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <span class="text-xs font-black px-3 py-1 rounded-full border ${accentBadge}">
-                ✓ 已連線 • 玩家 ${playerNum}
-              </span>
-            </div>
-
-            <h2 class="font-kid text-2xl font-bold text-[#2D2A32] text-center">
-              已連線！現在選動物頭像與暱稱
-            </h2>
-            <p class="setup-intro text-xs sm:text-sm text-[#6E6778] text-center mt-1 mb-4">
-              ${gameState.aiMode
-                ? `已加入 AI 對戰（程度 ${gameState.aiStrength || 55}%），完成頭像與暱稱後立即開局！`
-                : (oppPlayer.joined
-                  ? `另一位玩家「${escapeHTML(oppPlayer.nickname)}」已準備好，完成後立即進入遊戲！`
-                  : '兩位手機都完成設定後進入遊戲；若 30 秒內無第二位連線則自動加入 AI 對戰（30-80%）！')}
-            </p>
+          <div id="mobile-setup-panel" class="max-w-3xl w-full mx-auto bg-transparent rounded-[2rem] p-2 sm:p-4 border-0 shadow-none">
 
             <!-- 3D 動物公仔角色選擇 -->
-            <div class="setup-animal-grid grid grid-cols-3 gap-2.5 sm:gap-3 mb-5">
+            <div class="setup-animal-grid grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
               ${animalCardsHTML}
             </div>
 
-            <!-- 自訂暱稱區 -->
-            <div class="setup-nickname mb-5">
-              <label for="input-nickname" class="block text-sm font-bold text-[#2D2A32] mb-1.5">
-                ✏️ 輸入你的暱稱
-              </label>
-              <input
-                id="input-nickname"
-                type="text"
-                maxlength="10"
-                value="${escapeAttr(myPlayer.nickname)}"
-                placeholder="例如：布丁熊小高手"
-                class="w-full px-4 py-3 rounded-2xl border-2 border-amber-300 bg-[#FFFDF7] text-base font-bold text-[#2D2A32] focus:outline-none focus:border-amber-500"
-              />
-              <div class="setup-name-chips flex flex-wrap gap-1.5 mt-2.5">
-                ${presetChipsHTML}
-              </div>
-            </div>
-
-            <button id="btn-enter-controller-pad" class="toy-btn w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-kid text-lg font-bold shadow-[0_5px_0_#047857] cursor-pointer flex items-center justify-center gap-2">
-              <span>✓</span>
-              <span>${oppPlayer.joined || gameState.aiMode ? '完成設定！開始遊戲' : '完成我的設定'}</span>
-            </button>
+            <button id="btn-enter-controller-pad" aria-label="完成選角" class="toy-btn w-full py-3 rounded-2xl bg-emerald-500 text-white text-3xl font-black shadow-[0_5px_0_#047857] cursor-pointer">✓</button>
           </div>
         `;
 
@@ -2877,31 +2726,15 @@
             nextState.players[playerNum].connected = true;
             nextState.players[playerNum].animalId = animalId;
             const picked = getAnimalById(animalId);
-            const currentNick = nextState.players[playerNum].nickname;
-            const isDefaultNick = ANIMALS.some(a => currentNick.startsWith(a.name));
-            if (isDefaultNick) {
-              nextState.players[playerNum].nickname = `${picked.name}小高手`;
-            }
+            nextState.players[playerNum].nickname = picked.name;
             savePersistedState(nextState);
             SoundFX.move();
             renderAll();
           });
         });
 
-        root.querySelectorAll('[data-preset-name]').forEach(chip => {
-          chip.addEventListener('click', () => {
-            const name = chip.getAttribute('data-preset-name');
-            const input = document.getElementById('input-nickname');
-            if (input) input.value = name;
-            SoundFX.move();
-          });
-        });
-
         document.getElementById('btn-enter-controller-pad').addEventListener('click', () => {
-          const input = document.getElementById('input-nickname');
-          const rawName = (input ? input.value : '').trim();
-          const finalName = rawName || `${getAnimalById(myPlayer.animalId).name}小高手`;
-
+          const finalName = getAnimalById(myPlayer.animalId).name;
           const nextState = JSON.parse(JSON.stringify(gameState));
           nextState.players[playerNum].connected = true;
           nextState.players[playerNum].nickname = finalName;
@@ -2918,9 +2751,9 @@
           maybeTriggerAIMove();
 
           if (startedNow) {
-            showToast('設定完成！正式進入遊戲！', 'success');
+            
           } else {
-            showToast(`已儲存「${finalName}」，等待第二位手機連線（30 秒後將自動加入 AI 對戰）！`, 'info');
+            
           }
         });
 
@@ -2941,40 +2774,14 @@
               <div class="w-14 h-14 rounded-2xl p-1 border-2 border-amber-200 shrink-0 ${myAvatarActive ? 'active-turn-avatar' : ''}" style="background:${getAnimalById(myPlayer.animalId).bg}">
                 ${renderAnimalSVG(myPlayer.animalId, playerNum, true)}
               </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-black px-2 py-0.5 rounded-full border ${accentBadge}">玩家 ${playerNum}</span>
-                  <span class="text-xs font-bold ${isMyTurn ? 'text-emerald-600' : 'text-[#7D7688]'}">
-                    ${gameState.phase !== 'playing'
-                      ? (gameState.aiMode ? `🤖 AI（${gameState.aiStrength || 55}%）準備中` : '⏳ 等待另一位手機完成設定')
-                      : (gameState.winner
-                        ? (isLoser ? '👉 敗者請決定是否再一局' : '本局已結束')
-                        : (isMyTurn ? '✨ 輪到你出招！' : `⏳ 等待 ${escapeHTML(oppPlayer.nickname)}`))}
-                  </span>
-                </div>
-                <div class="font-kid text-lg font-bold text-[#2D2A32] truncate">${escapeHTML(myPlayer.nickname)}</div>
-              </div>
+
             </div>
 
-            <button id="btn-edit-profile" class="toy-btn text-xs font-bold px-3 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0 cursor-pointer">
-              換動物/暱稱
-            </button>
-          </div>
 
-          <!-- 目前游標座標與格子狀態提示 -->
-          <div class="bg-white/95 rounded-3xl px-4 py-3 border-2 border-[#EFE5D2] shadow-[0_3px_0_#E6DCC8] flex items-center justify-between text-xs sm:text-sm">
-            <span class="font-bold text-[#2D2A32]">
-              🎯 目前游標：第 <strong class="text-amber-600">${r + 1}</strong> 列、第 <strong class="text-amber-600">${c + 1}</strong> 格
-            </span>
-            <span class="font-bold ${cellOccupied ? 'text-rose-600' : 'text-emerald-700'}">
-              ${cellOccupied ? '已有動物（請移開）' : '空格可落子'}
-            </span>
           </div>
 
           <!-- 上下左右方向鍵控制器（D-Pad） -->
           <div class="bg-white/95 rounded-[2rem] p-4 border-3 border-[#EFE5D2] shadow-[0_6px_0_#E6DCC8] flex flex-col items-center gap-2.5">
-            <div class="text-xs font-bold text-[#6E6778]">🕹️ 方向控制鍵（上下左右移動棋盤游標）</div>
-
             <button
               type="button"
               id="dpad-up"
@@ -2993,12 +2800,9 @@
                 class="toy-btn h-16 rounded-2xl bg-amber-100 hover:bg-amber-200 text-[#2D2A32] border-3 border-amber-300 shadow-[0_4px_0_#F59E0B] font-kid text-2xl font-black flex flex-col items-center justify-center cursor-pointer"
               >
                 <span>◀</span>
-                <span class="text-[11px] font-bold">左</span>
               </button>
 
-              <div class="h-16 rounded-2xl bg-[#FFF8E7] border-2 border-dashed border-amber-200 flex items-center justify-center text-xs font-bold text-amber-800">
-                (${r + 1},${c + 1})
-              </div>
+              <div class="h-16 rounded-2xl bg-[#FFF8E7] border-2 border-dashed border-amber-200 flex items-center justify-center text-2xl text-amber-500">✦</div>
 
               <button
                 type="button"
@@ -3007,7 +2811,6 @@
                 class="toy-btn h-16 rounded-2xl bg-amber-100 hover:bg-amber-200 text-[#2D2A32] border-3 border-amber-300 shadow-[0_4px_0_#F59E0B] font-kid text-2xl font-black flex flex-col items-center justify-center cursor-pointer"
               >
                 <span>▶</span>
-                <span class="text-[11px] font-bold">右</span>
               </button>
             </div>
 
@@ -3032,8 +2835,7 @@
                 : 'bg-slate-400 border-slate-300 shadow-[0_6px_0_#64748B]'
             }"
           >
-            <span>🐾</span>
-            <span>起手無回！下棋</span>
+            <span class="text-4xl">🐾</span>
           </button>
         </div>
       `;
@@ -3051,10 +2853,6 @@
         }
       });
 
-      document.getElementById('btn-edit-profile').addEventListener('click', () => {
-        controllerStep = 'setup';
-        renderAll();
-      });
     }
 
     // -------------------------------------------------------------------------
@@ -3067,7 +2865,6 @@
       controllerStep = gameState.players[pNum].joined ? 'pad' : 'setup';
       closeQRModal();
       renderAll();
-      showToast(`已連線為「玩家 ${pNum}」，請決定頭像與暱稱！`, 'info');
     }
 
     function switchToBoard() {
