@@ -310,6 +310,11 @@
     .animal-3d-model .stone-blink-lid { display:none; }
     .animal-3d-wrap .animal-player-badge { width:22%; right:-1%; bottom:0; font-size:clamp(8px,1.8vw,12px); }
     .board-cell { overflow:visible !important; }
+    /* 玩家棋子落地底座：用不同色系清楚辨識所屬玩家 */
+    .player-ground-marker { position:absolute; left:50%; bottom:5%; width:76%; height:24%; transform:translateX(-50%); border-radius:50%; z-index:1; pointer-events:none; opacity:.95; }
+    .player-ground-p1 { background:radial-gradient(ellipse at center,rgba(251,113,133,.58) 0%,rgba(244,63,94,.28) 58%,rgba(244,63,94,0) 100%); border-bottom:3px solid rgba(225,29,72,.72); }
+    .player-ground-p2 { background:radial-gradient(ellipse at center,rgba(56,189,248,.62) 0%,rgba(14,165,233,.28) 58%,rgba(14,165,233,0) 100%); border-bottom:3px solid rgba(2,132,199,.78); }
+    .board-cell .animal-piece { z-index:3; position:relative; }
     .board-cell > .stone-pop { width:100%; height:100%; min-height:0; border-radius:0 !important; overflow:visible; z-index:4; }
     .board-cell .animal-3d-wrap { width:112%; height:112%; margin-top:-8%; }
     .board-cell .animal-3d-model { filter:drop-shadow(0 5px 3px rgba(45,29,15,.38)); }
@@ -1941,7 +1946,7 @@
       // 每次有效落子都在該格顯示清楚的「繃！」與衝擊效果。
       const pongEl = document.createElement('span');
       pongEl.className = 'pong-feedback-badge';
-      pongEl.textContent = '繃！';
+      pongEl.textContent = '碰！';
       targetCell.appendChild(pongEl);
       setTimeout(() => pongEl.remove(), 1000);
 
@@ -2621,6 +2626,7 @@
             const animalObj = getAnimalById(playerObj.animalId);
             const exprClass = getStoneExpressionClass(r, c);
             stoneContent = `
+              <span class="player-ground-marker ${pNum === 1 ? 'player-ground-p1' : 'player-ground-p2'}" aria-hidden="true"></span>
               <div class="w-full h-full animal-piece idle-motion-${(r * 7 + c * 11 + pNum) % 6} stone-rest ${exprClass} flex items-end justify-center ${isWin ? 'win-stone' : ''}" style="--idle-delay:-${((r * 3 + c * 5 + pNum) % 9) * 0.43}s">
                 ${renderAnimalSVG(animalObj.id, pNum, true)}
               </div>
@@ -2667,9 +2673,9 @@
             p1Active
               ? 'border-rose-400 shadow-[0_4px_0_#FB7185]'
               : 'border-[#EFE5D2] shadow-[0_3px_0_#E6DCC8] opacity-90'
-          } flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-rose-50 border-2 border-rose-200 p-1 shrink-0 ${p1Active ? 'active-turn-avatar' : ''}">
+          } flex items-center justify-between gap-3 min-w-0 overflow-visible">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-36 h-36 sm:w-[10.5rem] sm:h-[10.5rem] rounded-3xl bg-rose-50 border-4 border-rose-200 p-2 shrink-0 ${p1Active ? 'active-turn-avatar' : ''} shadow-md">
                 ${renderAnimalSVG(p1.animalId, 1, true)}
               </div>
               <div class="min-w-0">
@@ -2711,9 +2717,9 @@
             p2Active
               ? 'border-sky-400 shadow-[0_4px_0_#38BDF8]'
               : 'border-[#EFE5D2] shadow-[0_3px_0_#E6DCC8] opacity-90'
-          } flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-sky-50 border-2 border-sky-200 p-1 shrink-0 ${p2Active ? 'active-turn-avatar' : ''}">
+          } flex items-center justify-between gap-3 min-w-0 overflow-visible">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-36 h-36 sm:w-[10.5rem] sm:h-[10.5rem] rounded-3xl bg-sky-50 border-4 border-sky-200 p-2 shrink-0 ${p2Active ? 'active-turn-avatar' : ''} shadow-md">
                 ${renderAnimalSVG(p2.animalId, 2, true)}
               </div>
               <div class="min-w-0">
