@@ -722,6 +722,24 @@
       100% { transform: translate(-50%,-50%) scale(1) rotate(0); }
     }
     #winner-fireworks { position: absolute; inset: 0; z-index: 2; }
+    #winner-crown {
+      position:absolute; left:50%; top:50%; z-index:5;
+      font-size:clamp(110px, 24vw, 300px); line-height:1;
+      transform:translate(-50%,-50%);
+      filter:drop-shadow(0 0 14px rgba(255,220,70,.95)) drop-shadow(0 0 34px rgba(255,180,25,.8));
+      animation:crownShine 1.05s ease-in-out infinite alternate;
+      pointer-events:none;
+    }
+    #winner-crown::after {
+      content:'✦'; position:absolute; font-size:.34em; color:#fff7b0;
+      top:2%; right:-12%; text-shadow:0 0 12px #fff,0 0 26px #ffd84d;
+      animation:crownSparkle .65s ease-in-out infinite alternate;
+    }
+    @keyframes crownShine {
+      from { transform:translate(-50%,-50%) scale(.94) rotate(-3deg); filter:drop-shadow(0 0 12px rgba(255,220,70,.8)) drop-shadow(0 0 22px rgba(255,180,25,.6)); }
+      to { transform:translate(-50%,-50%) scale(1.08) rotate(3deg); filter:drop-shadow(0 0 24px rgba(255,255,180,1)) drop-shadow(0 0 48px rgba(255,170,20,1)); }
+    }
+    @keyframes crownSparkle { from { opacity:.35; transform:scale(.6) rotate(0); } to { opacity:1; transform:scale(1.35) rotate(35deg); } }
     .celebration-firework {
       position: absolute;
       font-size: clamp(2rem, 6vw, 5.5rem);
@@ -841,6 +859,7 @@
 
   <!-- Winner Celebration Modal：只顯示動物頭像與煙火，不顯示勝利文字 -->
   <div id="win-modal" class="fixed inset-0 z-[120] hidden items-center justify-center pointer-events-none overflow-hidden">
+    <div id="winner-crown" aria-hidden="true">👑</div>
     <div id="winner-fireworks" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
     <div id="win-avatar-badge" class="winner-avatar-flyer"></div>
     <span id="win-title" class="hidden"></span>
@@ -1040,6 +1059,7 @@
         endCountdownDeadline: null,
         winningLine: [], // Array of { r, c }
         helperEnabled: true,
+        musicEnabled: false,
         aiMode: false,
         aiPlayerNum: null, // 1 or 2 when aiMode is true
         aiStrength: 55,
@@ -1076,6 +1096,7 @@
       }
       if (!merged.phase) merged.phase = 'lobby';
       if (typeof merged.loser === 'undefined') merged.loser = null;
+      if (typeof merged.musicEnabled !== 'boolean') merged.musicEnabled = false;
       if (typeof merged.rematchDecision === 'undefined') merged.rematchDecision = null;
       if (typeof merged.endCountdownDeadline === 'undefined') merged.endCountdownDeadline = null;
       if (typeof merged.aiMode === 'undefined') merged.aiMode = false;
@@ -1297,6 +1318,7 @@
       const norm = normalizeState(incoming);
       if ((norm.updatedAt || 0) >= (gameState.updatedAt || 0)) {
         gameState = norm;
+        setRoomMusicEnabled(Boolean(gameState.musicEnabled), true);
         writeWindowNameState(gameState);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
@@ -1814,25 +1836,48 @@
     // 3. Web Audio API 童趣音效合成器（無外部音檔依賴）
     // -------------------------------------------------------------------------
 
-    // 原創、輕柔的八音符遊戲背景旋律；使用 Web Audio 合成，不載入外部音樂檔。
+    // 原創歡樂桌遊背景音樂：柔和木琴主旋律＋和弦與低音，使用 Web Audio 即時合成。
     const BackgroundMusic = (() => {
       let ctx = null, timer = null, index = 0, enabled = false;
-      const melody = [523.25,659.25,783.99,659.25,587.33,698.46,783.99,659.25,
-                      523.25,587.33,659.25,523.25,493.88,587.33,659.25,587.33];
-      function note(freq, when, duration) {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, when);
+      const melody = [
+        523.25,659.25,783.99,659.25, 587.33,698.46,880.00,698.46,
+        523.25,659.25,783.99,1046.50, 880.00,783.99,659.25,587.33,
+        493.88,587.33,739.99,587.33, 523.25,659.25,783.99,880.00,
+        783.99,659.25,587.33,523.25, 587.33,659.25,523.25,0
+      ];
+      const chords = [
+        [261.63,329.63,392.00], [293.66,369.99,440.00],
+        [261.63,329.63,392.00], [246.94,311.13,369.99]
+      ];
+      function tone(freq, when, duration, volume = 0.018, wave = 'sine') {
+        if (!freq || !ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, when);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(2600, freq * 4), when);
         gain.gain.setValueAtTime(0.0001, when);
-        gain.gain.linearRampToValueAtTime(0.035, when + 0.045);
+        gain.gain.exponentialRampToValueAtTime(volume, when + 0.025);
         gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(when); osc.stop(when + duration + 0.03);
+        osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        osc.start(when); osc.stop(when + duration + 0.035);
       }
       function tick() {
         if (!enabled || !ctx) return;
-        const now = ctx.currentTime + 0.03;
-        note(melody[index % melody.length], now, 0.34);
-        if (index % 4 === 0) note(melody[index % melody.length] / 2, now, 0.48);
+        const beat = index % melody.length;
+        const now = ctx.currentTime + 0.035;
+        const freq = melody[beat];
+        if (freq) {
+          tone(freq, now, 0.29, 0.022, 'triangle');
+          tone(freq * 2, now + 0.012, 0.16, 0.0045, 'sine');
+        }
+        if (beat % 8 === 0) {
+          const chord = chords[Math.floor(beat / 8) % chords.length];
+          chord.forEach((f, i) => tone(f, now + i * 0.035, 0.72, 0.0065, 'sine'));
+          tone(chord[0] / 2, now, 0.68, 0.012, 'sine');
+        }
         index++;
       }
       async function start() {
@@ -1840,11 +1885,51 @@
         if (!AC) return false;
         if (!ctx) ctx = new AC();
         if (ctx.state === 'suspended') await ctx.resume();
-        enabled = true; tick(); timer = window.setInterval(tick, 430); return true;
+        enabled = true;
+        if (timer) clearInterval(timer);
+        tick(); timer = window.setInterval(tick, 390);
+        return true;
       }
-      function stop() { enabled = false; if (timer) window.clearInterval(timer); timer = null; }
-      return { async toggle() { if (enabled) { stop(); return false; } return await start(); }, isEnabled() { return enabled; } };
+      function stop() {
+        enabled = false;
+        if (timer) window.clearInterval(timer);
+        timer = null;
+      }
+      async function setEnabled(value) {
+        if (value) return await start();
+        stop(); return false;
+      }
+      return {
+        async toggle() { return await setEnabled(!enabled); },
+        async setEnabled(value) { return await setEnabled(Boolean(value)); },
+        isEnabled() { return enabled; }
+      };
     })();
+
+    async function setRoomMusicEnabled(enabled, fromSync = false) {
+      const value = Boolean(enabled);
+      await BackgroundMusic.setEnabled(value);
+      const btn = document.getElementById('btn-music-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(value));
+        btn.title = value ? '關閉背景音樂' : '開啟背景音樂';
+        const icon = document.getElementById('music-icon');
+        const label = document.getElementById('music-label');
+        if (icon) icon.textContent = value ? '🎶' : '🎵';
+        if (label) label.textContent = value ? '背景音樂：開' : '背景音樂：關';
+      }
+      document.querySelectorAll('[data-music-toggle]').forEach(button => {
+        button.setAttribute('aria-pressed', String(value));
+        button.innerHTML = value ? '🎶 音樂開' : '🎵 音樂關';
+      });
+      if (!fromSync && gameState && gameState.musicEnabled !== value) {
+        const nextState = JSON.parse(JSON.stringify(gameState));
+        nextState.musicEnabled = value;
+        savePersistedState(nextState);
+      }
+      return value;
+    }
+
 
     const SoundFX = (() => {
       let ctx = null;
@@ -2852,9 +2937,18 @@
               ${animalCardsHTML}
             </div>
 
-            <button id="btn-enter-controller-pad" aria-label="完成選角" class="toy-btn w-full py-3 rounded-2xl bg-emerald-500 text-white text-3xl font-black shadow-[0_5px_0_#047857] cursor-pointer">✓</button>
+            <div class="flex items-center gap-2">
+              <button type="button" data-music-toggle aria-pressed="${BackgroundMusic.isEnabled()}" class="toy-btn flex-1 py-3 rounded-2xl bg-amber-100 text-amber-900 text-lg font-black border-2 border-amber-300">${BackgroundMusic.isEnabled() ? '🎶 音樂開' : '🎵 音樂關'}</button>
+              <button id="btn-enter-controller-pad" aria-label="完成選角" class="toy-btn flex-[2] py-3 rounded-2xl bg-emerald-500 text-white text-3xl font-black shadow-[0_5px_0_#047857] cursor-pointer">✓</button>
+            </div>
           </div>
         `;
+
+        root.querySelectorAll('[data-music-toggle]').forEach(button => {
+          button.addEventListener('click', async () => {
+            await setRoomMusicEnabled(!gameState.musicEnabled);
+          });
+        });
 
         root.querySelectorAll('[data-pick-animal]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2879,7 +2973,8 @@
           if (!nextState.players[otherNum].connected && !nextState.aiMode && !nextState.soloConnectedAt) {
             nextState.soloConnectedAt = Date.now();
           }
-          const startedNow = checkAndStartGameIfReady(nextState);
+          const wasAlreadyPlaying = gameState.phase === 'playing' && !gameState.winner;
+          const startedNow = wasAlreadyPlaying ? false : checkAndStartGameIfReady(nextState);
           savePersistedState(nextState);
 
           controllerStep = 'pad';
@@ -2902,7 +2997,8 @@
       const cellOccupied = gameState.board[r][c] !== null;
       root.innerHTML = `
         <div id="mobile-controller-panel" class="mobile-controller-minimal">
-          <div id="mobile-controller-avatar" style="background:${getAnimalById(myPlayer.animalId).bg}">
+          <button type="button" data-music-toggle aria-pressed="${BackgroundMusic.isEnabled()}" class="toy-btn self-end px-4 py-2 rounded-full bg-amber-100 text-amber-900 text-base font-black border-2 border-amber-300 shadow">${BackgroundMusic.isEnabled() ? '🎶 音樂開' : '🎵 音樂關'}</button>
+          <div id="mobile-controller-avatar" role="button" tabindex="0" aria-label="點擊重新選擇動物頭像" title="點擊重新選擇動物頭像" style="background:${getAnimalById(myPlayer.animalId).bg}">
             ${renderAnimalSVG(myPlayer.animalId, playerNum, true)}
           </div>
 
@@ -2922,6 +3018,20 @@
         </div>
       `;
 
+
+      const avatarPicker = document.getElementById('mobile-controller-avatar');
+      if (avatarPicker) {
+        const openAnimalPicker = () => { controllerStep = 'setup'; renderAll(); };
+        avatarPicker.addEventListener('click', openAnimalPicker);
+        avatarPicker.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openAnimalPicker(); }
+        });
+      }
+      document.querySelectorAll('[data-music-toggle]').forEach(button => {
+        button.addEventListener('click', async () => {
+          await setRoomMusicEnabled(!gameState.musicEnabled);
+        });
+      });
 
       document.getElementById('dpad-up').addEventListener('click', () => moveCursor(-1, 0, role));
       document.getElementById('dpad-down').addEventListener('click', () => moveCursor(1, 0, role));
@@ -3007,6 +3117,8 @@
       activeCelebrationKey = null;
       const layer = document.getElementById('winner-fireworks');
       if (layer) layer.innerHTML = '';
+      const crown = document.getElementById('winner-crown');
+      if (crown) crown.style.display = 'none';
     }
 
     function startWinnerCelebration(winnerNum) {
@@ -3016,6 +3128,8 @@
       activeCelebrationKey = key;
 
       const layer = document.getElementById('winner-fireworks');
+      const crown = document.getElementById('winner-crown');
+      if (crown) crown.style.display = 'block';
       if (!layer) return;
 
       const effects = ['🎆', '🎇', '✨', '🎉', '💥', '🌟'];
@@ -3115,7 +3229,7 @@
       }
       const musicButton = document.getElementById('btn-music-toggle');
       if (musicButton) {
-        musicButton.style.display = (activeView !== 'board' && controllerStep === 'setup') ? 'none' : 'flex';
+        musicButton.style.display = activeView === 'board' ? 'flex' : 'none';
       }
       // 手機選角與方向控制頁不顯示喇叭開關，保留完整操作空間；大螢幕棋盤仍可控制音效。
       const soundButton = document.getElementById('btn-sound-toggle');
@@ -3174,13 +3288,8 @@
     });
 
     document.getElementById('btn-music-toggle').addEventListener('click', async () => {
-      const enabled = await BackgroundMusic.toggle();
-      const btn = document.getElementById('btn-music-toggle');
-      btn.setAttribute('aria-pressed', String(enabled));
-      btn.title = enabled ? '關閉背景音樂' : '開啟背景音樂';
-      document.getElementById('music-icon').textContent = enabled ? '🎶' : '🎵';
-      document.getElementById('music-label').textContent = enabled ? '背景音樂：開' : '背景音樂：關';
-      if (!enabled) showToast('背景音樂已關閉', 'info');
+      const enabled = !gameState.musicEnabled;
+      await setRoomMusicEnabled(enabled);
     });
 
     document.getElementById('btn-sound-toggle').addEventListener('click', () => {
