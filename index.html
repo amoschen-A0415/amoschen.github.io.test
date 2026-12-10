@@ -597,6 +597,167 @@
     .bomb-smoke-cloud { position:absolute;z-index:62;left:50%;top:36%;transform:translate(-50%,-50%);font-size:clamp(25px,4vw,38px);pointer-events:none;animation:bombSmoke .9s ease-out forwards; }
     @keyframes bombSmoke { to{opacity:0;transform:translateY(-28px) scale(1.5)} }
     @media (prefers-reduced-motion:reduce) { .animal-piece .animal-3d-model,.bomb-icon { animation:none !important; } }
+
+    /* === 最新調整：選中棋格以半透明色塊呈現，不顯示紅藍框 === */
+    #gomoku-board-frame .board-cell.selected-cell-p1 {
+      background: rgba(251,113,133,.46) !important;
+      border-color: rgba(225,29,72,.24) !important;
+      box-shadow: inset 0 0 0 2px rgba(225,29,72,.10) !important;
+    }
+    #gomoku-board-frame .board-cell.selected-cell-p2 {
+      background: rgba(56,189,248,.46) !important;
+      border-color: rgba(2,132,199,.22) !important;
+      box-shadow: inset 0 0 0 2px rgba(2,132,199,.10) !important;
+    }
+
+    /* === 手機操作：頭像置頂、方向鍵最大化、中央掌印落子 === */
+    #mobile-controller-panel.mobile-controller-minimal {
+      width: 100%;
+      max-width: 760px;
+      min-height: calc(100dvh - 112px);
+      margin: 0 auto;
+      padding: 8px 8px max(10px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-sizing: border-box;
+    }
+    #mobile-controller-avatar {
+      width: clamp(112px, 24vh, 190px);
+      height: clamp(112px, 24vh, 190px);
+      flex: 0 0 auto;
+      padding: 5px;
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #mobile-controller-dpad {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 300px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: clamp(5px, 1.5vw, 12px);
+    }
+    .controller-direction, .controller-paw {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid rgba(255,255,255,.9);
+      border-radius: clamp(14px, 3vw, 28px);
+      font-size: clamp(2.7rem, 10vw, 5.8rem);
+      font-weight: 1000;
+      line-height: 1;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 6px 0 rgba(120,83,32,.22);
+    }
+    .controller-direction {
+      color: #68471b;
+      background: linear-gradient(145deg,#fff2c9,#f4c66b);
+    }
+    .controller-paw {
+      font-size: clamp(3.6rem, 13vw, 7.2rem);
+      color: #065f46;
+      background: linear-gradient(145deg,#bbf7d0,#34d399);
+    }
+    .controller-paw-wait {
+      opacity: .62;
+      filter: saturate(.55);
+    }
+    .controller-paw-ready {
+      opacity: 1;
+      filter: none;
+    }
+    .controller-direction:active, .controller-paw:active {
+      transform: translateY(3px) scale(.97);
+      box-shadow: 0 3px 0 rgba(120,83,32,.22);
+    }
+
+    /* === 勝利畫面：只有動物頭像與 8 秒煙火，不顯示文字 === */
+    #win-modal {
+      z-index: 200 !important;
+      background: rgba(255,255,255,.10);
+      backdrop-filter: blur(2px);
+      padding: 0 !important;
+    }
+    .winner-avatar-flyer {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(120px, 22vw, 230px);
+      height: clamp(120px, 22vw, 230px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      filter: drop-shadow(0 12px 16px rgba(50,35,15,.28));
+      animation: winnerAvatarJump 8s cubic-bezier(.42,0,.58,1) both;
+    }
+    .winner-avatar-flyer > .animal-3d-wrap,
+    .winner-avatar-flyer > .animal-3d-model,
+    .winner-avatar-flyer .animal-3d-wrap,
+    .winner-avatar-flyer .animal-3d-model {
+      width: 100%;
+      height: 100%;
+    }
+    @keyframes winnerAvatarJump {
+      0% { transform: translate(-50%,-50%) scale(.55) rotate(0); }
+      10% { transform: translate(-12vw,-26vh) scale(1.12) rotate(-14deg); }
+      22% { transform: translate(28vw,-28vh) scale(.95) rotate(14deg); }
+      35% { transform: translate(30vw,12vh) scale(1.16) rotate(-12deg); }
+      48% { transform: translate(-8vw,30vh) scale(.98) rotate(12deg); }
+      62% { transform: translate(-38vw,8vh) scale(1.14) rotate(-14deg); }
+      76% { transform: translate(-28vw,-30vh) scale(.98) rotate(12deg); }
+      90% { transform: translate(8vw,-12vh) scale(1.16) rotate(-8deg); }
+      100% { transform: translate(-50%,-50%) scale(1) rotate(0); }
+    }
+    #winner-fireworks { position: absolute; inset: 0; z-index: 2; }
+    .celebration-firework {
+      position: absolute;
+      font-size: clamp(2rem, 6vw, 5.5rem);
+      line-height: 1;
+      animation: winnerFireworkBurst 1.3s ease-out forwards;
+      filter: drop-shadow(0 0 12px rgba(255,190,40,.55));
+    }
+    @keyframes winnerFireworkBurst {
+      0% { opacity: 0; transform: translate(-50%,-50%) scale(.15) rotate(-25deg); }
+      25% { opacity: 1; transform: translate(-50%,-50%) scale(1.2) rotate(10deg); }
+      100% { opacity: 0; transform: translate(-50%,-80%) scale(.7) rotate(35deg); }
+    }
+    .winner-avatar-flyer.winner-avatar-draw { width: clamp(180px,32vw,320px); }
+    .winner-draw-pair { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:100%; }
+    .winner-draw-pair > div { width:50%; height:80%; }
+    .winner-draw-pair .animal-3d-wrap, .winner-draw-pair .animal-3d-model { width:100%; height:100%; }
+
+    @media (max-width: 640px) {
+      #mobile-controller-panel.mobile-controller-minimal {
+        min-height: calc(100dvh - 90px);
+        gap: 8px;
+        padding: 6px 6px max(8px, env(safe-area-inset-bottom));
+      }
+      #mobile-controller-avatar {
+        width: min(24vh, 155px);
+        height: min(24vh, 155px);
+      }
+      #mobile-controller-dpad { min-height: 0; }
+      .controller-direction, .controller-paw { border-width: 3px; box-shadow: 0 5px 0 rgba(120,83,32,.22); }
+    }
+    @media (max-height: 620px) {
+      #mobile-controller-panel.mobile-controller-minimal { min-height: calc(100dvh - 84px); gap: 4px; }
+      #mobile-controller-avatar { width: min(18vh, 112px); height: min(18vh, 112px); }
+      #mobile-controller-dpad { min-height: 0; }
+    }
+
   </style>
 </head>
 <body class="storybook-bg min-h-screen flex flex-col">
@@ -645,6 +806,7 @@
   <!-- QR Pairing Modal -->
   <div id="qr-modal" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-[#FFFDF7] border-4 border-amber-200 rounded-[2rem] max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+      <h1 class="font-kid text-2xl sm:text-3xl font-black text-center text-[#2D2A32] mb-4 pr-10">Q版動物頭像五子棋</h1>
       <button id="btn-close-qr" class="toy-btn absolute top-4 right-4 w-10 h-10 rounded-full bg-rose-100 text-rose-700 border-2 border-rose-200 font-bold flex items-center justify-center cursor-pointer">
         ✕
       </button>
@@ -677,25 +839,13 @@
     </div>
   </div>
 
-  <!-- Winner Celebration Modal -->
-  <div id="win-modal" class="fixed inset-0 z-50 bg-black/25 backdrop-blur-[2px] hidden items-center justify-center p-4 pointer-events-none">
-    <div class="bg-[#FFFDF7]/85 backdrop-blur-md border-4 border-amber-300 rounded-[2.2rem] max-w-md w-full p-6 text-center shadow-2xl relative pointer-events-auto">
-      <div class="text-5xl mb-2 animate-bounce">🏆</div>
-      <div id="win-avatar-badge" class="w-20 h-20 mx-auto rounded-3xl bg-amber-100/90 border-4 border-amber-400 flex items-center justify-center shadow-md mb-3"></div>
-      <span class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-1">
-        五連線大挑戰成功！
-      </span>
-      <h2 id="win-title" class="font-kid text-2xl sm:text-3xl font-bold text-[#2D2A32]">
-        超級厲害！
-      </h2>
-      <p id="win-subtitle" class="text-sm text-[#6E6778] mt-1.5 mb-4">
-        連成五顆可愛動物，真是太棒啦！
-      </p>
-
-      <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-3.5 text-sm font-black text-amber-900">
-        ⏳ <span id="win-countdown-sec">10</span> 秒後開新局等待雙方加入...
-      </div>
-    </div>
+  <!-- Winner Celebration Modal：只顯示動物頭像與煙火，不顯示勝利文字 -->
+  <div id="win-modal" class="fixed inset-0 z-[120] hidden items-center justify-center pointer-events-none overflow-hidden">
+    <div id="winner-fireworks" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+    <div id="win-avatar-badge" class="winner-avatar-flyer"></div>
+    <span id="win-title" class="hidden"></span>
+    <span id="win-subtitle" class="hidden"></span>
+    <span id="win-countdown-sec" class="hidden">8</span>
   </div>
 
   <script>
@@ -2066,7 +2216,7 @@
         clearInterval(postWinCountdownTimer);
         postWinCountdownTimer = null;
       }
-      const deadline = gameState.endCountdownDeadline || (Date.now() + 10000);
+      const deadline = gameState.endCountdownDeadline || (Date.now() + 8000);
       const updateSecLabel = () => {
         const sec = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
         const modalSecEl = document.getElementById('win-countdown-sec');
@@ -2091,16 +2241,8 @@
         clearInterval(postWinCountdownTimer);
         postWinCountdownTimer = null;
       }
-      closeWinModal();
-      const fresh = createInitialState(9);
-      fresh.helperEnabled = gameState.helperEnabled;
-      fresh.phase = 'lobby';
-      savePersistedState(fresh);
-      if (activeView !== 'board') {
-        controllerStep = 'setup';
-      }
+      resetBoardKeepPlayers();
       renderAll();
-      showToast('已開啟新局並回到 QR 掃碼畫面，等待雙方加入！', 'info');
     }
 
     /**
@@ -2170,14 +2312,14 @@
           nextState.winner = activePlayerNum;
           nextState.loser = loserNum;
           nextState.rematchDecision = 'countdown';
-          nextState.endCountdownDeadline = Date.now() + 10000;
+          nextState.endCountdownDeadline = Date.now() + 8000;
           nextState.winningLine = bombWinLine;
           nextState.players[activePlayerNum].score += 1;
         } else if (checkBoardFull(nextState.board)) {
           nextState.winner = 'draw';
           nextState.loser = null;
           nextState.rematchDecision = 'countdown';
-          nextState.endCountdownDeadline = Date.now() + 10000;
+          nextState.endCountdownDeadline = Date.now() + 8000;
           nextState.winningLine = [];
         } else {
           nextState.currentTurn = activePlayerNum === 1 ? 2 : 1;
@@ -2204,7 +2346,6 @@
           lastBombResultEventId = bombEventId;
           savePersistedState(nextState);
           renderAll();
-          triggerBoardImpactEffect(r, c, activePlayerNum);
           bombResolving = false;
           showBombResultModal(bombMessage, victim);
           if (nextState.winner === activePlayerNum) {
@@ -2249,7 +2390,7 @@
         nextState.winner = activePlayerNum;
         nextState.loser = loserNum;
         nextState.rematchDecision = 'countdown';
-        nextState.endCountdownDeadline = Date.now() + 10000;
+        nextState.endCountdownDeadline = Date.now() + 8000;
         nextState.winningLine = winLine;
         nextState.players[activePlayerNum].score += 1;
         savePersistedState(nextState);
@@ -2258,7 +2399,6 @@
         triggerPhoneVibrate([120, 60, 120, 60, 180]);
         launchConfetti();
         renderAll();
-        triggerBoardImpactEffect(r, c, activePlayerNum);
         openWinModal(activePlayerNum, loserNum);
         startPostWinCountdown();
         return;
@@ -2268,13 +2408,12 @@
         nextState.winner = 'draw';
         nextState.loser = null;
         nextState.rematchDecision = 'countdown';
-        nextState.endCountdownDeadline = Date.now() + 10000;
+        nextState.endCountdownDeadline = Date.now() + 8000;
         savePersistedState(nextState);
         SoundFX.place();
         SoundFX.hint();
         showToast('棋盤滿啦！10 秒後將開新局等待雙方加入！', 'info');
         renderAll();
-        triggerBoardImpactEffect(r, c, activePlayerNum);
         openWinModal(null, null);
         startPostWinCountdown();
         return;
@@ -2285,8 +2424,6 @@
       savePersistedState(nextState);
       SoundFX.place();
       renderAll();
-      triggerBoardImpactEffect(r, c, activePlayerNum);
-
       maybeTriggerAIMove();
     }
 
@@ -2432,7 +2569,7 @@
       closeWinModal();
       savePersistedState(nextState);
       SoundFX.hint();
-      showToast(`新一局開始！9×9 棋盤已準備好！`, 'success');
+      renderAll();
       maybeTriggerAIMove();
     }
 
@@ -2600,7 +2737,7 @@
 
           const isBomb = !!gameState.bomb && gameState.bomb.r === r && gameState.bomb.c === c;
           const cursorRing = isCursor
-            ? `aim-cursor ring-4 sm:ring-[5px] ${gameState.currentTurn === 1 ? 'ring-rose-600 bg-rose-200/90 shadow-[0_0_0_3px_#FFE4E6]' : 'ring-sky-600 bg-sky-200/90 shadow-[0_0_0_3px_#E0F2FE]'} z-20`
+            ? (gameState.currentTurn === 1 ? 'selected-cell-p1 z-20' : 'selected-cell-p2 z-20')
             : '';
 
           const lastMoveDot = isLast && !isCursor
@@ -2617,9 +2754,8 @@
               data-r="${r}"
               data-c="${c}"
               aria-label="第 ${r + 1} 列第 ${c + 1} 格"
-              class="board-cell aspect-square w-full ${stone ? 'p-0' : 'p-0.5'} rounded-xl sm:rounded-2xl ${stoneTint} border ${isCursor ? 'border-2 border-white' : 'border-[#E5C68B]/80'} shadow-[inset_0_-2px_0_rgba(217,175,102,0.35)] flex items-center justify-center relative transition-all ${winCellHighlight} ${cursorRing} ${lastMoveDot}"
+              class="board-cell aspect-square w-full ${stone ? 'p-0' : 'p-0.5'} rounded-xl sm:rounded-2xl ${stoneTint} border border-[#E5C68B]/80 shadow-[inset_0_-2px_0_rgba(217,175,102,0.35)] flex items-center justify-center relative transition-all ${winCellHighlight} ${cursorRing} ${lastMoveDot}"
             >
-              ${isCursor ? `<span class="pointer-events-none absolute inset-0 z-10 rounded-xl border-4 ${gameState.currentTurn === 1 ? 'border-rose-500' : 'border-sky-500'}"></span>` : ''}
               ${isBomb ? `<span class="bomb-token absolute inset-0 z-30 flex items-center justify-center pointer-events-none" aria-label="炸彈"><span class="bomb-icon">💣</span></span>` : ''}
               ${stoneContent}
             </div>
@@ -2629,7 +2765,7 @@
 
       const initCountdownSec = gameState.endCountdownDeadline
         ? Math.max(0, Math.ceil((gameState.endCountdownDeadline - Date.now()) / 1000))
-        : 10;
+        : 8;
 
       root.innerHTML = `
         <div id="minimal-game-layout" class="w-full flex-1 min-h-0 flex items-center justify-center gap-3 sm:gap-6">
@@ -2760,85 +2896,31 @@
         return;
       }
 
-      // --- 搖控器操作主畫面：上下左右 D-Pad + 起手無回！下棋鍵 ---
+      // --- 手機操作：上方大頭像，下方大型方向鍵，中央掌印落子 ---
       const { r, c } = gameState.cursor;
       const cellOccupied = gameState.board[r][c] !== null;
-      const myAvatarActive = isMyTurn;
       root.innerHTML = `
-        <div id="mobile-controller-panel" class="max-w-md w-full mx-auto flex flex-col gap-3.5 pb-4">
-          <!-- 玩家身分與回合狀態卡 -->
-          <div class="bg-white/95 rounded-3xl p-3.5 border-3 ${
-            isMyTurn ? 'border-emerald-400 shadow-[0_5px_0_#10B981]' : 'border-[#EFE5D2] shadow-[0_4px_0_#E6DCC8]'
-          } flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-14 h-14 rounded-2xl p-1 border-2 border-amber-200 shrink-0 ${myAvatarActive ? 'active-turn-avatar' : ''}" style="background:${getAnimalById(myPlayer.animalId).bg}">
-                ${renderAnimalSVG(myPlayer.animalId, playerNum, true)}
-              </div>
-
-            </div>
-
-
+        <div id="mobile-controller-panel" class="mobile-controller-minimal">
+          <div id="mobile-controller-avatar" style="background:${getAnimalById(myPlayer.animalId).bg}">
+            ${renderAnimalSVG(myPlayer.animalId, playerNum, true)}
           </div>
 
-          <!-- 上下左右方向鍵控制器（D-Pad） -->
-          <div class="bg-white/95 rounded-[2rem] p-4 border-3 border-[#EFE5D2] shadow-[0_6px_0_#E6DCC8] flex flex-col items-center gap-2.5">
-            <button
-              type="button"
-              id="dpad-up"
-              aria-label="向上移動"
-              class="toy-btn w-24 h-16 rounded-2xl bg-amber-100 hover:bg-amber-200 text-[#2D2A32] border-3 border-amber-300 shadow-[0_4px_0_#F59E0B] font-kid text-2xl font-black flex flex-col items-center justify-center cursor-pointer"
-            >
-              <span>▲</span>
-              <span class="text-[11px] font-bold">上</span>
-            </button>
+          <div id="mobile-controller-dpad">
+            <div></div>
+            <button type="button" id="dpad-up" aria-label="向上移動" class="controller-direction">▲</button>
+            <div></div>
 
-            <div class="grid grid-cols-3 gap-2.5 items-center w-full max-w-[260px]">
-              <button
-                type="button"
-                id="dpad-left"
-                aria-label="向左移動"
-                class="toy-btn h-16 rounded-2xl bg-amber-100 hover:bg-amber-200 text-[#2D2A32] border-3 border-amber-300 shadow-[0_4px_0_#F59E0B] font-kid text-2xl font-black flex flex-col items-center justify-center cursor-pointer"
-              >
-                <span>◀</span>
-              </button>
+            <button type="button" id="dpad-left" aria-label="向左移動" class="controller-direction">◀</button>
+            <button type="button" id="btn-commit-move" aria-label="下棋" class="controller-paw ${isMyTurn && !cellOccupied ? 'controller-paw-ready' : 'controller-paw-wait'}">🐾</button>
+            <button type="button" id="dpad-right" aria-label="向右移動" class="controller-direction">▶</button>
 
-              <div class="h-16 rounded-2xl bg-[#FFF8E7] border-2 border-dashed border-amber-200 flex items-center justify-center text-2xl text-amber-500">✦</div>
-
-              <button
-                type="button"
-                id="dpad-right"
-                aria-label="向右移動"
-                class="toy-btn h-16 rounded-2xl bg-amber-100 hover:bg-amber-200 text-[#2D2A32] border-3 border-amber-300 shadow-[0_4px_0_#F59E0B] font-kid text-2xl font-black flex flex-col items-center justify-center cursor-pointer"
-              >
-                <span>▶</span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              id="dpad-down"
-              aria-label="向下移動"
-              class="toy-btn w-24 h-16 rounded-2xl bg-amber-100 hover:bg-amber-200 text-[#2D2A32] border-3 border-amber-300 shadow-[0_4px_0_#F59E0B] font-kid text-2xl font-black flex flex-col items-center justify-center cursor-pointer"
-            >
-              <span>▼</span>
-              <span class="text-[11px] font-bold">下</span>
-            </button>
+            <div></div>
+            <button type="button" id="dpad-down" aria-label="向下移動" class="controller-direction">▼</button>
+            <div></div>
           </div>
-
-          <!-- 起手無回！下棋鍵 -->
-          <button
-            type="button"
-            id="btn-commit-move"
-            class="toy-btn w-full py-4 px-5 rounded-3xl font-kid text-xl font-black text-white shadow-[0_6px_0_#047857] border-3 cursor-pointer flex items-center justify-center gap-2 ${
-              isMyTurn && !cellOccupied
-                ? 'bg-emerald-500 hover:bg-emerald-600 border-emerald-300'
-                : 'bg-slate-400 border-slate-300 shadow-[0_6px_0_#64748B]'
-            }"
-          >
-            <span class="text-4xl">🐾</span>
-          </button>
         </div>
       `;
+
 
       document.getElementById('dpad-up').addEventListener('click', () => moveCursor(-1, 0, role));
       document.getElementById('dpad-down').addEventListener('click', () => moveCursor(1, 0, role));
@@ -2908,39 +2990,92 @@
       renderQRCodeInto(qrBox, qrSelectedRole, 184);
     }
 
+    let winnerFireworkTimer = null;
+    let winnerFireworkStopTimer = null;
+    let activeCelebrationKey = null;
+
+    function stopWinnerCelebration() {
+      if (winnerFireworkTimer) {
+        clearInterval(winnerFireworkTimer);
+        winnerFireworkTimer = null;
+      }
+      if (winnerFireworkStopTimer) {
+        clearTimeout(winnerFireworkStopTimer);
+        winnerFireworkStopTimer = null;
+      }
+      activeCelebrationKey = null;
+      const layer = document.getElementById('winner-fireworks');
+      if (layer) layer.innerHTML = '';
+    }
+
+    function startWinnerCelebration(winnerNum) {
+      const key = String(winnerNum || 'draw');
+      if (activeCelebrationKey === key && winnerFireworkTimer) return;
+      stopWinnerCelebration();
+      activeCelebrationKey = key;
+
+      const layer = document.getElementById('winner-fireworks');
+      if (!layer) return;
+
+      const effects = ['🎆', '🎇', '✨', '🎉', '💥', '🌟'];
+      const addFirework = () => {
+        if (!layer.isConnected) return;
+        const item = document.createElement('span');
+        item.className = 'celebration-firework';
+        item.textContent = effects[Math.floor(Math.random() * effects.length)];
+        item.style.left = `${5 + Math.random() * 90}%`;
+        item.style.top = `${5 + Math.random() * 85}%`;
+        layer.appendChild(item);
+        setTimeout(() => item.remove(), 1350);
+      };
+
+      addFirework();
+      winnerFireworkTimer = setInterval(addFirework, 320);
+      winnerFireworkStopTimer = setTimeout(() => {
+        if (winnerFireworkTimer) clearInterval(winnerFireworkTimer);
+        winnerFireworkTimer = null;
+        winnerFireworkStopTimer = null;
+      }, 8000);
+    }
+
     function closeWinModal() {
       const modal = document.getElementById('win-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      stopWinnerCelebration();
+      const badge = document.getElementById('win-avatar-badge');
+      if (badge) {
+        badge.classList.remove('winner-avatar-draw');
+        badge.innerHTML = '';
+      }
     }
 
     function openWinModal(winnerNum, loserNum = null) {
-      const isDraw = !winnerNum || winnerNum === 'draw';
-      const winPlayer = !isDraw ? gameState.players[winnerNum] : null;
-
-      const badge = document.getElementById('win-avatar-badge');
-      const title = document.getElementById('win-title');
-      const subtitle = document.getElementById('win-subtitle');
-      const secEl = document.getElementById('win-countdown-sec');
-
-      if (isDraw) {
-        badge.innerHTML = `<span class="text-4xl">🤝</span>`;
-        title.textContent = `本局平手！`;
-        subtitle.textContent = `雙方都很棒！倒數 5 秒後自動回到 QR 掃碼畫面。`;
-      } else {
-        badge.innerHTML = renderAnimalSVG(winPlayer.animalId, winnerNum, true);
-        title.textContent = `${winPlayer.nickname} 五連線獲勝！`;
-        subtitle.textContent = `太厲害了！已經累積 ${winPlayer.score} 顆星星獎盃！`;
-      }
-
-      const sec = gameState.endCountdownDeadline
-        ? Math.max(0, Math.ceil((gameState.endCountdownDeadline - Date.now()) / 1000))
-        : 10;
-      if (secEl) secEl.textContent = String(sec);
-
       const modal = document.getElementById('win-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      const badge = document.getElementById('win-avatar-badge');
+      const isDraw = !winnerNum || winnerNum === 'draw';
+      const key = String(isDraw ? 'draw' : winnerNum);
+
+      if (activeCelebrationKey !== key || !modal.classList.contains('flex')) {
+        stopWinnerCelebration();
+        if (isDraw) {
+          const p1 = gameState.players[1];
+          const p2 = gameState.players[2];
+          badge.innerHTML = `
+            <div class="winner-draw-pair">
+              <div>${renderAnimalSVG(p1.animalId, 1, true)}</div>
+              <div>${renderAnimalSVG(p2.animalId, 2, true)}</div>
+            </div>`;
+          badge.classList.add('winner-avatar-draw');
+        } else {
+          const winPlayer = gameState.players[winnerNum];
+          badge.innerHTML = renderAnimalSVG(winPlayer.animalId, winnerNum, true);
+          badge.classList.remove('winner-avatar-draw');
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        startWinnerCelebration(isDraw ? 'draw' : winnerNum);
+      }
     }
 
     function syncWinModalWithState() {
